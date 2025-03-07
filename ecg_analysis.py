@@ -1,7 +1,7 @@
 from data import (time_ecg_1, time_ecg_2, time_ecg_3,
                   volt_ecg_1, volt_ecg_2, volt_ecg_3)
 
-
+import json
 
 def find_maxs(v,t,threshold): 
     peaks=[]
@@ -36,17 +36,27 @@ def calculations(t, v):
     beats= find_maxs(v,t, 0)
     avg_heart_rate= (int(beats[0]-1)/(beats[1][-1]-beats[1][0]))*60 
     skipped_beat= missing_beat(t,v, beats[1])
-    data= [duration, min_voltage, max_voltage, beats[0], avg_heart_rate, skipped_beat]
-    print (data)
+    data= {"time": duration, "minimum": min_voltage, "maximum": max_voltage, "num_beats": beats[0], "heart rate":avg_heart_rate, "beat skipped?": skipped_beat}
+    return data
+    
 
 
 
 def main(time, volt): 
     t= time
     v= volt
-    calculations(time,volt)
+    one = calculations(time,volt)
+    json_object= json.dumps(one)
+    return json_object
 
-
-main(time_ecg_1,volt_ecg_1)
-main(time_ecg_2, volt_ecg_2)
-main(time_ecg_3, volt_ecg_3) 
+def function():
+    x= main(time_ecg_1,volt_ecg_1)
+    with open("ecg_results_1.json", "w") as outfile:
+        outfile.write(x)
+    y= main(time_ecg_2, volt_ecg_2)
+    with open("ecg_results_2.json", "w") as outfile:
+        outfile.write(y)
+    z=main(time_ecg_3, volt_ecg_3) 
+    with open("ecg_results_3.json", "w") as outfile:
+        outfile.write(z)
+function() 
