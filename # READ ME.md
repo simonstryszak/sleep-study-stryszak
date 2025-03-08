@@ -6,7 +6,8 @@ Sleep Study 002
 
 Description
 What problem are you solving?
-The problem is that sleep studies produce so much data that must be analyzed accurately by a healthcare provider. We want to streamline this process in order to improve patient outcomes and diagnose sleep conditions. 
+
+The problem is that a sleep study produces so much data that must be analyzed accurately by a healthcare provider. We want to streamline this process in order to improve patient outcomes and diagnose sleep conditions. 
 
 Background
 Electrocardiograms (ECG): Measures electrical activity of the heart, detecting abnormalities like arrhythmias.
@@ -15,31 +16,16 @@ Respiration (Breathing Rate & Flow): Identifies irregular breathing patterns and
 
 By analyzing these signals, we can identify patterns and anomalies that indicate potential sleep disorders.
 
+Sleep studies are data collection methods to analyze a patient's sleep health and diagnose sleep disorders. Patients are monitored closely during these studies through a variety of methods. Electrocadiagrams (ECGs) are used to monitor heart health during sleep based on the electrical activity of the heart. Each time the heart beats, it has an electrical impulse that is recorded by sensors attached to the chest. Blood pressure is measured using a blood pressure cuff. Blood pressure is the force that the blood pushes against the arteries of the walls with as the blood pumps. 
 
 Usage
-How to Run Each Team Member’s Program
+A header for each team members role, then:
 
-ECG Analysis (Julia Morgan)
-Run python ecg_analysis.py.
-
-The script will analyze time and voltage data to identify heartbeats, heart rate, and potential arrhythmias.
-Output will be saved in JSON files (ecg_results_1.json, ecg_results_2.json, etc.).
-
-Blood Pressure Analysis (Mark DeMonte)
-Run python bp_analysis.py.
-The script will analyze time and blood pressure data to determine systolic/diastolic pressures, max/min heartbeats, detect heartbeats, and flag missing beats.
-Output will be saved in JSON files (bp_results_1.json, bp_results_2.json, etc.).
-
-Respiration Analysis (Simon Stryszak)
-Run python resp_analysis.py.
-The script will analyze time and airflow data to detect breaths, calculate respiration rate, and identify apnea events.
+How to run team member's program. How to input data and what kind of output to expect.
 
 Testing
-Our code was cross-checked by our teachers, who verified the outcomes against expected results. We adjusted our code accordingly.
-
+Describe what testing you have done on your code, and how you know your code meets all C Milestone requirements from these test cases.
 
 Authors and Acknowledgment
-Julia Morgan – ECG Analysis
-Mark DeMonte – Blood Pressure Analysis
-Simon Stryszak – Respiration Analysis
-Special thanks to our instructors and peers for their support in refining our analysis methods.
+Show your appreciation to those who have contributed to the project.
+Authors: Mark DeMonte, Julia Morgan, Simon Stryszak
