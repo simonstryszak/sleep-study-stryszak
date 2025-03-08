@@ -24,7 +24,7 @@ A header for each team members role, then:
 How to run team member's program. How to input data and what kind of output to expect.
 
 Julia Morgan- ECG Analysis: 
-The program is run by importing the data sets into the main function in pairs corresponding to each ECG trial. The function expects the parameters of time stamps and voltage recorded by the ECG. The output to expect is a json file that includes all of the calculations (minimum voltage, maximum voltage, number of beats, etc) in a dictionary with labels for each output value. 
+The program is run by importing the data sets into the main function in pairs corresponding to each ECG trial. The function expects the parameters of time stamps and voltage recorded by the ECG, these inputs should be stored in lists. The output to expect is a json file that includes all of the calculations (minimum voltage, maximum voltage, number of beats, etc) in a dictionary with labels for each output value. 
 
 Simon
 My function operates by importing 2 data sets: flow and time. Both pieces of data are stored in lists. Using this data, my function outputs the maximum and minimum flow rate, the duration of the test, the number of breaths taken in the time span, and the average breath flow. It stores these value in 3 respective json files, each corresponding to the 3 tests run. 
