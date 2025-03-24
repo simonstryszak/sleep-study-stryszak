@@ -6,19 +6,39 @@ Sleep Study 002
 
 Description
 What problem are you solving?
-The problem is that sleep studies produce so much data that must be analyzed accurately by a healthcare provider. We want to streamline this process in order to improve patient outcomes and diagnose sleep conditions. 
+
+The problem is that a sleep study produces so much data that must be analyzed accurately by a healthcare provider. We want to streamline this process in order to improve patient outcomes and diagnose sleep conditions. 
 
 Background
-What is the context for your project? What are the scientific principles behind your project?
+Electrocardiograms (ECG): Measures electrical activity of the heart, detecting abnormalities like arrhythmias.
+Blood Pressure (BP): Tracks systolic and diastolic pressure changes to assess cardiovascular function.
+Respiration (Breathing Rate & Flow): Identifies irregular breathing patterns and apnea events, which are crucial for diagnosing conditions like sleep apnea.
 
+By analyzing these signals, we can identify patterns and anomalies that indicate potential sleep disorders.
+
+Sleep studies are data collection methods to analyze a patient's sleep health and diagnose sleep disorders. Patients are monitored closely during these studies through a variety of methods. Electrocadiagrams (ECGs) are used to monitor heart health during sleep based on the electrical activity of the heart. Each time the heart beats, it has an electrical impulse that is recorded by sensors attached to the chest. Blood pressure is measured using a blood pressure cuff. Blood pressure is the force that the blood pushes against the arteries of the walls with as the blood pumps. Also, respiration rates are monitored to detect irregular breathing patterns that could be linked with conditions like sleep apnea. 
 
 Usage
 A header for each team members role, then:
 
 How to run team member's program. How to input data and what kind of output to expect.
 
+Julia Morgan- ECG Analysis: 
+The program is run by importing the data sets into the main function in pairs corresponding to each ECG trial. The function expects the parameters of time stamps and voltage recorded by the ECG, these inputs should be stored in lists. The output to expect is a json file that includes all of the calculations (minimum voltage, maximum voltage, number of beats, etc) in a dictionary with labels for each output value. 
+
+Simon
+My function operates by importing 2 data sets: flow and time. Both pieces of data are stored in lists. Using this data, my function outputs the maximum and minimum flow rate, the duration of the test, the number of breaths taken in the time span, and the average breath flow. It stores these value in 3 respective json files, each corresponding to the 3 tests run. 
+
+Mark 
+
 Testing
 Describe what testing you have done on your code, and how you know your code meets all C Milestone requirements from these test cases.
+
+Julia Morgan
+To test my code, I compared the numerical outputs to the provided jpeg graphs of each data set. For example, to test data set one I compared the results from the file ecg_results_1.json to ecg_data_1.jpeg. I was able to confirm that the minimum and maxiumum values of voltage were correct by locating them on the graph. I counted the number of peaks over 0.2 in order to ensure that I had the correct number of heart beats. Visually, I was able to tell that there was not a skipped beat. I had to calculate the average beats per minute to compare to the data found by the format. 
+
+Simon 
+My function determines the number of breaths by finding local minima and maxima using trends in the flow list to calculate when the value is increasing or decreasing. This code can be used to find relevant pieces of data within a respiration analysis. This is a useful tool in developing a diagnosis for sleep apnea, one of the outputs of my function. Using a calculation with respective inputs calculated through my function, a generalized diagnosis for sleep apnea can be made
 
 Authors and Acknowledgment
 Show your appreciation to those who have contributed to the project.
