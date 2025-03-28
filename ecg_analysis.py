@@ -42,21 +42,21 @@ def calculations(t, v):
 
 
 
-def main(time, volt): 
+def do_one_file(time, volt): 
     t= time
     v= volt
     one = calculations(time,volt)
     json_object= json.dumps(one)
     return json_object
 
-def function():
-    x= main(time_ecg_1,volt_ecg_1)
+def main():
+    x= do_one_file(time_ecg_1,volt_ecg_1)
     with open("ecg_results_1.json", "w") as outfile:
         outfile.write(x)
-    y= main(time_ecg_2, volt_ecg_2)
+    y= do_one_file(time_ecg_2, volt_ecg_2)
     with open("ecg_results_2.json", "w") as outfile:
         outfile.write(y)
-    z=main(time_ecg_3, volt_ecg_3) 
+    z=do_one_file(time_ecg_3, volt_ecg_3) 
     with open("ecg_results_3.json", "w") as outfile:
         outfile.write(z)
-function() 
+main() 
