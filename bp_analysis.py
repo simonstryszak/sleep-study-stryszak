@@ -30,15 +30,24 @@ def analyze_data(time_data, pressure_data):
 
     systolic_pressures = []
     diastolic_pressures = []
+    time_of_beats = []
 
     for i in range(1, len(pressure_data) - 1):
         if pressure_data[i - 1] < pressure_data[i] > pressure_data[i + 1]:  
-            systolic_pressures.append(pressure_data[i])
-        if pressure_data[i - 1] > pressure_data[i] < pressure_data[i + 1]:  
-            diastolic_pressures.append(pressure_data[i])
+            time_of_beats.append(time_data[i])
 
-    avg_systolic = sum(systolic_pressures) / len(systolic_pressures) if systolic_pressures else 0
-    avg_diastolic = sum(diastolic_pressures) / len(diastolic_pressures) if diastolic_pressures else 0
+    for i in range(len(time_of_beats) - 1):
+        start_idx = time_data.index(time_of_beats[i])
+        end_idx = time_data.index(time_of_beats[i + 1])
+        systolic_pressures.append(max(pressure_data[start_idx:end_idx]))
+
+    for i in range(len(time_of_beats) - 1):
+        start_idx = time_data.index(time_of_beats[i])
+        end_idx = time_data.index(time_of_beats[i + 1])
+        diastolic_pressures.append(min(pressure_data[start_idx:end_idx]))
+
+    avg_systolic = sum(systolic_pressures) / len(systolic_pressures) 
+    avg_diastolic = sum(diastolic_pressures) / len(diastolic_pressures) 
     
     missing_beat = "True" if missing == 1 else "False"
 
@@ -48,6 +57,7 @@ def analyze_data(time_data, pressure_data):
     ]
     print(result)  
     return result
+
 def main(time, pressure): 
     one = analyze_data(time, pressure)
     json_object = json.dumps(one)
