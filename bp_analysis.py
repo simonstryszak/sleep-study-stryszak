@@ -1,63 +1,64 @@
 import json
+import matplotlib.pyplot as plt
 from data import (time_bp_1, time_bp_2, time_bp_3,
                   pres_bp_1, pres_bp_2, pres_bp_3)
-import matlab_
 
 def heart_beats(pressure, time, threshold=60):  
-    num_peaks = []
-    time_of_beats = []
+    max_peaks = []
+    max_times = []
+    min_peaks = []
+    min_times = []
+    missing_beats = []
     
     for i in range(1, len(pressure) - 1):
         if pressure[i - 1] < pressure[i] > pressure[i + 1] and pressure[i] > threshold:
-            num_peaks.append(pressure[i])
-            time_of_beats.append(time[i])
-
-    num_peaks_count = len(num_peaks)
-    p
+            max_peaks.append(pressure[i])
+            max_times.append(time[i])
     
-    missing_beat_flag = 0  
-    for i in range(1, num_peaks_count):
-        missing_beat = time_of_beats[i] - time_of_beats[i - 1]
-        if missing_beat > 2.0:  
-            missing_beat_flag = 1
+    for i in range(len(max_times) - 1):
+        start = time.index(max_times[i])
+        end = time.index(max_times[i + 1])
+        min_value = min(pressure[start:end])
+        min_index = pressure[start:end].index(min_value) + start
+        min_peaks.append(min_value)
+        min_times.append(time[min_index])
+        
+        if max_times[i + 1] - max_times[i] > 1.5:
+            missing_beats.append((max_times[i], max_times[i + 1]))
     
-    return num_peaks_count, missing_beat_flag
+    return max_peaks, max_times, min_peaks, min_times, missing_beats
 
 def analyze_data(time_data, pressure_data):
     duration = int(time_data[-1]) - int(time_data[0])
     max_pressure = max(pressure_data)
     min_pressure = min(pressure_data)
 
-    num_heart_beats, missing = heart_beats(pressure_data, time_data, 80)
-
-    systolic_pressures = []
-    diastolic_pressures = []
-    time_of_beats = []
-
-    for i in range(1, len(pressure_data) - 1):
-        if pressure_data[i - 1] < pressure_data[i] > pressure_data[i + 1]:  
-            time_of_beats.append(time_data[i])
-
-    for i in range(len(time_of_beats) - 1):
-        start_idx = time_data.index(time_of_beats[i])
-        end_idx = time_data.index(time_of_beats[i + 1])
-        systolic_pressures.append(max(pressure_data[start_idx:end_idx]))
-
-    for i in range(len(time_of_beats) - 1):
-        start_idx = time_data.index(time_of_beats[i])
-        end_idx = time_data.index(time_of_beats[i + 1])
-        diastolic_pressures.append(min(pressure_data[start_idx:end_idx]))
-
-    avg_systolic = sum(systolic_pressures) / len(systolic_pressures) 
-    avg_diastolic = sum(diastolic_pressures) / len(diastolic_pressures) 
+    max_peaks, max_times, min_peaks, min_times, missing_beats = heart_beats(pressure_data, time_data, 85)
     
-    missing_beat = "True" if missing == 1 else "False"
-
+    avg_systolic = sum(max_peaks) / len(max_peaks) if max_peaks else 0
+    avg_diastolic = sum(min_peaks) / len(min_peaks) if min_peaks else 0
+    
+    missing_beat = "True" if missing_beats else "False"
+    
     result = [
         duration, min_pressure, max_pressure,
-        num_heart_beats, avg_systolic, avg_diastolic, missing_beat
+        len(min_peaks), avg_systolic, avg_diastolic, missing_beat
     ]
     print(result)  
+    
+    plt.plot(time_data, pressure_data, 'b-', label='Pressure')
+    plt.plot(max_times, max_peaks, 'go', label='Max Peaks')
+    plt.plot(min_times, min_peaks, 'ro', label='Min Peaks')
+    
+    for (start, end) in missing_beats:
+        plt.axvspan(start, end, color='yellow', alpha=0.3, label='Missing Beat')
+    
+    plt.xlabel('Time')
+    plt.ylabel('Pressure')
+    plt.title('Blood Pressure Over Time')
+    plt.legend()
+    plt.show()
+    
     return result
 
 def main(time, pressure): 
