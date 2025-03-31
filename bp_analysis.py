@@ -35,8 +35,8 @@ def analyze_data(time_data, pressure_data):
 
     max_peaks, max_times, min_peaks, min_times, missing_beats = heart_beats(pressure_data, time_data, 85)
     
-    avg_systolic = sum(max_peaks) / len(max_peaks) if max_peaks else 0
-    avg_diastolic = sum(min_peaks) / len(min_peaks) if min_peaks else 0
+    avg_systolic = sum(max_peaks) / len(max_peaks) 
+    avg_diastolic = sum(min_peaks) / len(min_peaks) 
     
     missing_beat = "True" if missing_beats else "False"
     
