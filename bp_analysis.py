@@ -15,7 +15,7 @@ def heart_beats(pressure, time, threshold=60):
             max_peaks.append(pressure[i])
             max_times.append(time[i])
     
-    for i in range(len(max_times) - 1):
+    for i in range(0,len(max_times) - 1):
         start = time.index(max_times[i])
         end = time.index(max_times[i + 1])
         min_value = min(pressure[start:end])
@@ -38,7 +38,10 @@ def analyze_data(time_data, pressure_data):
     avg_systolic = sum(max_peaks) / len(max_peaks) 
     avg_diastolic = sum(min_peaks) / len(min_peaks) 
     
-    missing_beat = "True" if missing_beats else "False"
+    if  len(missing_beats) > 0:
+        missing_beat ="True" 
+    else:
+           missing_beat = "False"
     
     result = [
         duration, min_pressure, max_pressure,
@@ -51,7 +54,7 @@ def analyze_data(time_data, pressure_data):
     plt.plot(min_times, min_peaks, 'ro', label='Min Peaks')
     
     for (start, end) in missing_beats:
-        plt.axvspan(start, end, color='yellow', alpha=0.3, label='Missing Beat')
+        plt.axvspan(start, end,color ='yellow', label='Missing Beat')
     
     plt.xlabel('Time')
     plt.ylabel('Pressure')
