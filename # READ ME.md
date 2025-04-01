@@ -39,7 +39,7 @@ Simon
 My function determines the number of breaths by finding local minima and maxima using trends in the flow list to calculate when the value is increasing or decreasing. This code can be used to find relevant pieces of data within a respiration analysis. This is a useful tool in developing a diagnosis for sleep apnea, one of the outputs of my function. Using a calculation with respective inputs calculated through my function, a generalized diagnosis for sleep apnea can be made
 
 Mark DeMonte
-To validate my code, I plotted the blood pressure data alongside the identified systolic and diastolic peaks with matlab.pyplt to ensure they aligned with expected values. I compared my calculated minimum and maximum pressures to the plotted data and confirmed that they were correct. Additionally, I plotted missing beats to visually assess whether flagged gaps were accurate. By analyzing these visual outputs, I was able to troubleshoot my code and fix the conditions for detecting peaks and missing beats.
+To validate my code, I plotted the blood pressure data alongside the identified systolic and diastolic peaks with matlab to ensure they aligned with expected values. I compared my calculated minimum and maximum pressures to the plotted data and confirmed that they were correct. Additionally, I plotted missing beats to visually assess whether flagged gaps were accurate. By analyzing these visual outputs, I was able to troubleshoot my code and fix the conditions for detecting peaks and missing beats.
 
 Authors and Acknowledgment
 Show your appreciation to those who have contributed to the project.
