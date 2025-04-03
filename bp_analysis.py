@@ -49,19 +49,6 @@ def analyze_data(time_data, pressure_data):
     ]
     print(result)  
     
-    plt.plot(time_data, pressure_data, 'b-', label='Pressure')
-    plt.plot(max_times, max_peaks, 'go', label='Max Peaks')
-    plt.plot(min_times, min_peaks, 'ro', label='Min Peaks')
-    
-    for (start, end) in missing_beats:
-        plt.axvspan(start, end,color ='yellow', label='Missing Beat')
-    
-    plt.xlabel('Time')
-    plt.ylabel('Pressure')
-    plt.title('Blood Pressure Over Time')
-    plt.legend()
-    plt.show()
-    
     return result
 
 def main(time, pressure): 
