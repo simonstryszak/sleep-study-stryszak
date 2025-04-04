@@ -5,8 +5,8 @@ from scipy.signal import find_peaks
 
 
 def get_data(filename):
-    #This function loads the csv data file, converts it to a numpy array, then splits that array by column.
-    # The data is returned in the form of 5 numpy arrays, each representing a different data type. 
+    '''This function loads the csv data file, converts it to a numpy array, then splits that array by column.
+    The data is returned in the form of 5 numpy arrays, each representing a different data type.'''
     load_file = np.loadtxt(filename) 
     times , ECG, BP, Nasal_resp, SO2 = np.hsplit(load_file,5)
     return times , ECG, BP, Nasal_resp, SO2
@@ -14,9 +14,13 @@ def get_data(filename):
     
 
 def analyze_data(times , ECG, BP, Nasal_resp, SO2):
-    #This funciton takes the 
+    '''This function takes the data from the sleep study and analyzes it. 
+        The input to this function is the five numpy arrays, each representing one data type as found in the get_data function.
+        The function uses the scipy.signal find_peaks tool in order to asses the data, and based on a series of if statesments 
+        the function will make a diagnoses. 
+        The return is a dictionary with the data collected and the conclusion drawn from it. 
+    '''
     
-
     time = times
     duration = time[-1] - time[0]
 
