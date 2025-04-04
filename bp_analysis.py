@@ -33,7 +33,7 @@ def analyze_data(time_data, pressure_data):
     max_pressure = max(pressure_data)
     min_pressure = min(pressure_data)
 
-    max_peaks, max_times, min_peaks, min_times, missing_beats = heart_beats(pressure_data, time_data, 85)
+    max_peaks, min_peaks, missing_beats = heart_beats(pressure_data, time_data, 85)
     
     avg_systolic = sum(max_peaks) / len(max_peaks) 
     avg_diastolic = sum(min_peaks) / len(min_peaks) 

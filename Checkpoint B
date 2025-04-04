@@ -46,11 +46,28 @@ def analyze_data(times , ECG, BP, Nasal_resp, SO2):
     apnea_events = np.sum(np.diff(breath_times) > 10)
 
     so2 = SO2
+    time_diffs = np.diff('time_(sec)')
     avg_so2 = np.mean(so2)
     min_so2 = np.min(so2)
     max_so2 = np.max(so2)
-    hypoxia_events = np.sum(so2 < 92)
-
+    hypoxia_events = 0
+    in_event = False
+    current_window_time = 0
+    window_start_index = 0
+    window_size_seconds=10
+    for i in range(1, len(so2)):
+        current_window_time += time_diffs[i - 1]  
+        if current_window_time >= window_size_seconds:
+            current_data = so2[window_start_index:i]
+            if np.mean(current_data) < 92 and in_event == False:
+                hypoxia_events += 1
+                in_event = True
+            elif np.mean(current_data) >= 92 and in_event == True:
+                in_event = False
+            
+            window_start_index = i
+            current_window_time = 0 
+    
     
     if apnea_events == 0 and hypoxia_events == 0:
         diagnosis = "normal sleep"
