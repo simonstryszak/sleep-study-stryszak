@@ -47,7 +47,7 @@ def analyze_data(times , ECG, BP, Nasal_resp, SO2):
     resp_rate = len(resp_peaks) / (duration / 60)
     breath_times = time[resp_peaks]
     for i in breath_times: 
-        if np.diff(breath_times[i+1]-breath_times[i]) > 10:
+        if np.diff(breath_times[i+1]-breath_times[i]) > 2.5:
          apnea_events += 1
 
     so2 = SO2
@@ -59,7 +59,7 @@ def analyze_data(times , ECG, BP, Nasal_resp, SO2):
     in_event = False
     current_window_time = 0
     window_start_index = 0
-    window_size_seconds=10
+    window_size_seconds=5
     for i in range(1, len(so2)):
         current_window_time += time_diffs[i - 1]  
         if current_window_time >= window_size_seconds:
