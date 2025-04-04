@@ -7,7 +7,8 @@ from scipy.signal import find_peaks
 def get_data(filename):
     '''This function loads the csv data file, converts it to a numpy array, then splits that array by column.
     The data is returned in the form of 5 numpy arrays, each representing a different data type.'''
-    load_file = np.loadtxt(filename) 
+    load_file = np.loadtxt(filename, delimiter = ',', skiprows=1) 
+
     times , ECG, BP, Nasal_resp, SO2 = np.hsplit(load_file,5)
     return times, ECG, BP, Nasal_resp, SO2
     
@@ -17,7 +18,7 @@ def plot_data(times, ecg, bp, np, so2):
     axs[1].plot(times,bp)
     axs[2].plot(times,np)
     axs[3].plot(times,so2)
-    plt.show
+    plt.show()
 
 
 
