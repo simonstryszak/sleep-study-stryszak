@@ -35,15 +35,15 @@ def analyze_data(times , ECG, BP, Nasal_resp, SO2):
     systolic = np.mean(bp[bp_peaks])
     diastolic = np.mean(bp)  
     max_systolic = np.max(bp[bp_peaks])
-
-
     resp = Nasal_resp
+    apnea_events = 0 
     resp_peaks, _ = find_peaks(resp, distance=200)
     resp_rate = len(resp_peaks) / (duration / 60)
 
+  
     breath_times = time[resp_peaks]
     apnea_events = np.sum(np.diff(breath_times) > 10)
-    
+
     so2 = SO2
     time_diffs = np.diff('time_(sec)')
     avg_so2 = np.mean(so2)
