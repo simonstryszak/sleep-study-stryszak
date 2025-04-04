@@ -5,8 +5,8 @@ from scipy.signal import find_peaks
 
 
 def get_data(filename):
-    #This function loads the csv data file, converts it to a numpy array, then splits that array by column.
-    # The data is returned in the form of 5 numpy arrays, each representing a different data type. 
+    '''This function loads the csv data file, converts it to a numpy array, then splits that array by column.
+    The data is returned in the form of 5 numpy arrays, each representing a different data type.'''
     load_file = np.loadtxt(filename) 
     times , ECG, BP, Nasal_resp, SO2 = np.hsplit(load_file,5)
     return times, ECG, BP, Nasal_resp, SO2
@@ -21,8 +21,9 @@ def plot_data(times, ecg, bp, np, so2):
 
 
 
-def analyze_data(data):
-    times , ECG, BP, Nasal_resp, SO2 = np.hsplit(data,5) 
+def analyze_data(times , ECG, BP, Nasal_resp, SO2):
+    #This funciton takes the 
+    
 
     time = times
     duration = time[-1] - time[0]
@@ -42,7 +43,7 @@ def analyze_data(data):
 
     breath_times = time[resp_peaks]
     apnea_events = np.sum(np.diff(breath_times) > 10)
-
+    
     so2 = SO2
     time_diffs = np.diff('time_(sec)')
     avg_so2 = np.mean(so2)
