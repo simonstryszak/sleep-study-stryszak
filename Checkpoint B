@@ -1,0 +1,64 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.signal import find_peaks
+
+
+
+
+def analyze_data(data):
+    time = data['time_(sec)']
+    duration = time[-1] - time[0]
+
+
+    ecg = data['ECG_(mV)']
+    ecg_peaks, _ = find_peaks(ecg, distance=200)  
+    heart_rate = len(ecg_peaks) / (duration / 60)
+
+
+    bp = data['BP_(mmHg)']
+    bp_peaks, _ = find_peaks(bp, distance=100)
+    systolic = np.mean(bp[bp_peaks])
+    diastolic = np.mean(bp)  
+    max_systolic = np.max(bp[bp_peaks])
+
+
+    resp = data['Resp_(nasal)_(l)']
+    resp_peaks, _ = find_peaks(resp, distance=200)
+    resp_rate = len(resp_peaks) / (duration / 60)
+
+  
+    breath_times = time[resp_peaks]
+    apnea_events = np.sum(np.diff(breath_times) > 10)
+
+    so2 = data['SO2_(%)']
+    avg_so2 = np.mean(so2)
+    min_so2 = np.min(so2)
+    max_so2 = np.max(so2)
+    hypoxia_events = np.sum(so2 < 92)
+
+    
+    if apnea_events == 0 and hypoxia_events == 0:
+        diagnosis = "normal sleep"
+    elif apnea_events > 0 and hypoxia_events == 0:
+        diagnosis = "apnea"
+    elif apnea_events == 0 and hypoxia_events > 0:
+        diagnosis = "hypoxia"
+    else:
+        diagnosis = "hypoxia apnea"
+
+    return {
+        'Duration (s)': duration,
+        'Avg HR (bpm)': heart_rate,
+        'Avg Systolic (mmHg)': systolic,
+        'Avg Diastolic (mmHg)': diastolic,
+        'Max Systolic (mmHg)': max_systolic,
+        'Avg Resp Rate (bpm)': resp_rate,
+        'Apnea Events': apnea_events,
+        'Avg SO2 (%)': avg_so2,
+        'Min SO2 (%)': min_so2,
+        'Max SO2 (%)': max_so2,
+        'Hypoxia Events': hypoxia_events,
+        'Diagnosis': diagnosis
+    }
+
+
