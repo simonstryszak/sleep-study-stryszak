@@ -4,25 +4,32 @@ from scipy.signal import find_peaks
 
 
 
+def get_data(filename):
+    load_file = np.loadtxt(filename) 
+    return load_file
+    
+    
 
 def analyze_data(data):
-    time = data['time_(sec)']
+    times , ECG, BP, Nasal_resp, SO2 = np.hsplit(data,5) 
+    
+    time = times
     duration = time[-1] - time[0]
 
 
-    ecg = data['ECG_(mV)']
+    ecg = ECG
     ecg_peaks, _ = find_peaks(ecg, distance=200)  
     heart_rate = len(ecg_peaks) / (duration / 60)
 
 
-    bp = data['BP_(mmHg)']
+    bp = BP
     bp_peaks, _ = find_peaks(bp, distance=100)
     systolic = np.mean(bp[bp_peaks])
     diastolic = np.mean(bp)  
     max_systolic = np.max(bp[bp_peaks])
 
 
-    resp = data['Resp_(nasal)_(l)']
+    resp = Nasal_resp
     resp_peaks, _ = find_peaks(resp, distance=200)
     resp_rate = len(resp_peaks) / (duration / 60)
 
@@ -30,7 +37,7 @@ def analyze_data(data):
     breath_times = time[resp_peaks]
     apnea_events = np.sum(np.diff(breath_times) > 10)
 
-    so2 = data['SO2_(%)']
+    so2 = SO2
     avg_so2 = np.mean(so2)
     min_so2 = np.min(so2)
     max_so2 = np.max(so2)
