@@ -5,7 +5,7 @@
 Sleep Study 002
 
 Description
-
+The problem is that sleep studies produce so much data that must be analyzed accurately by a healthcare provider. We want to streamline this process in order to improve patient outcomes and diagnose sleep conditions. 
 
 Background
 Electrocardiograms (ECG): Measures electrical activity of the heart, detecting abnormalities like arrhythmias.
