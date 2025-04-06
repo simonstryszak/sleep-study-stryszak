@@ -9,16 +9,22 @@ def get_data(filename):
     The data is returned in the form of 5 numpy arrays, each representing a different data type.'''
     load_file = np.loadtxt(filename,delimiter=',', skiprows=1) 
     times , ECG, BP, Nasal_resp, SO2 = np.hsplit(load_file,5)
-    name= filename.replace("/Data2","")
+    name= filename.replace("data2/","")
     return times, ECG, BP, Nasal_resp, SO2, name
     
 def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     fig, axs = plt.subplots(4,1)
     axs[0].plot(times,ECG)
+    fig.supxlabel("Time (sec)")
+    axs[0].set_ylabel("ECG (mV)")
     axs[1].plot(times, BP)
+    axs[1].set_ylabel("BP (mmHg)")
     axs[2].plot(times,Nasal_resp)
+    axs[2].set_ylabel("Resp (nasal) (l)")
     axs[3].plot(times,SO2)
-    plt.title(name)
+    axs[3].set_ylabel("SO2 (%)")
+    fig.suptitle(name)
+    plt.tight_layout()
     plt.show()
 
 
@@ -101,3 +107,4 @@ def analyze_data(times , ECG, BP, Nasal_resp, SO2):
 
 x,y,z,a,b,c = get_data('data2/patient_66_1.csv')
 plot_data(x,y,z,a,b,c)
+analyze_data(x,y,z,a,b)
