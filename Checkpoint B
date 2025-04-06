@@ -14,13 +14,6 @@ def get_data(filename):
     
 def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     fig, axs = plt.subplots(4,1)
-<<<<<<< HEAD
-    axs[0].plot(times,ecg)
-    axs[1].plot(times,bp)
-    axs[2].plot(times,np)
-    axs[3].plot(times,so2)
-    plt.show
-=======
     axs[0].plot(times,ECG)
     fig.supxlabel("Time (sec)")
     axs[0].set_ylabel("ECG (mV)")
@@ -33,7 +26,6 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     fig.suptitle(name)
     plt.tight_layout()
     plt.show()
->>>>>>> 9e1bba28cd7d9a215d3be96c4c9eb41b15f0caf7
 
 
 
