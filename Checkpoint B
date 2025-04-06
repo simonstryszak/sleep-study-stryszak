@@ -9,15 +9,31 @@ def get_data(filename):
     The data is returned in the form of 5 numpy arrays, each representing a different data type.'''
     load_file = np.loadtxt(filename,delimiter=",", skiprows=1) 
     times , ECG, BP, Nasal_resp, SO2 = np.hsplit(load_file,5)
-    return times, ECG, BP, Nasal_resp, SO2
+    name= filename.replace("data2/","")
+    return times, ECG, BP, Nasal_resp, SO2, name
     
-def plot_data(times, ECG, BP, Nasal_resp, SO2):
+def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     fig, axs = plt.subplots(4,1)
+<<<<<<< HEAD
     axs[0].plot(times,ecg)
     axs[1].plot(times,bp)
     axs[2].plot(times,np)
     axs[3].plot(times,so2)
     plt.show
+=======
+    axs[0].plot(times,ECG)
+    fig.supxlabel("Time (sec)")
+    axs[0].set_ylabel("ECG (mV)")
+    axs[1].plot(times, BP)
+    axs[1].set_ylabel("BP (mmHg)")
+    axs[2].plot(times,Nasal_resp)
+    axs[2].set_ylabel("Resp (nasal) (l)")
+    axs[3].plot(times,SO2)
+    axs[3].set_ylabel("SO2 (%)")
+    fig.suptitle(name)
+    plt.tight_layout()
+    plt.show()
+>>>>>>> 9e1bba28cd7d9a215d3be96c4c9eb41b15f0caf7
 
 
 
@@ -27,15 +43,15 @@ def analyze_data(times , ECG, BP, Nasal_resp, SO2):
 
     time = times
     duration = time[-1] - time[0]
-    ecg = ECG
+    ecg = ECG.flatten()
     ecg_peaks, _ = find_peaks(ecg, distance=200)  
     heart_rate = len(ecg_peaks) / (duration / 60)
-    bp = BP
+    bp = BP.flatten()
     bp_peaks, _ = find_peaks(bp, distance=100)
     systolic = np.mean(bp[bp_peaks])
     diastolic = np.mean(bp)  
     max_systolic = np.max(bp[bp_peaks])
-    resp = Nasal_resp
+    resp = Nasal_resp.flatten()
     apnea_events = 0 
     resp_peaks, _ = find_peaks(resp, distance=200)
     resp_rate = len(resp_peaks) / (duration / 60)
@@ -46,24 +62,24 @@ def analyze_data(times , ECG, BP, Nasal_resp, SO2):
     resp_peaks, _ = find_peaks(resp, distance=200)
     resp_rate = len(resp_peaks) / (duration / 60)
     breath_times = time[resp_peaks]
-    for i in breath_times: 
-        if np.diff(breath_times[i+1]-breath_times[i]) > 10:
+    for i in range(len(breath_times)-1): 
+        if breath_times[i+1]-breath_times[i] > 2.5:
          apnea_events += 1
 
-    so2 = SO2
-    time_diffs = np.diff('time_(sec)')
+    so2 = SO2.flatten()
+    time_diffs = np.diff(time)
     avg_so2 = np.mean(so2)
     min_so2 = np.min(so2)
     max_so2 = np.max(so2)
     hypoxia_events = 0
     in_event = False
-    current_window_time = 0
+    current_window_time = 0.0
     window_start_index = 0
-    window_size_seconds=10
+    window_size_seconds=5
     for i in range(1, len(so2)):
         current_window_time += time_diffs[i - 1]  
         if current_window_time >= window_size_seconds:
-            current_data = so2[window_start_index:i]
+            current_data = so2[window_start_index:i]   
             if np.mean(current_data) < 92 and in_event == False:
                 hypoxia_events += 1
                 in_event = True
@@ -82,7 +98,7 @@ def analyze_data(times , ECG, BP, Nasal_resp, SO2):
     else:
         diagnosis = "hypoxia apnea"
 
-    return {
+    y= {
         'Duration (s)': duration,
         'Avg HR (bpm)': heart_rate,
         'Avg Systolic (mmHg)': systolic,
@@ -96,6 +112,8 @@ def analyze_data(times , ECG, BP, Nasal_resp, SO2):
         'Hypoxia Events': hypoxia_events,
         'Diagnosis': diagnosis
     }
+    print(y)
 
-x,y,z,a,b = get_data('data2/patient_66_1.csv')
-plot_data(x,y,z,a,b)
+x,y,z,a,b,c = get_data('data2/patient_66_1.csv')
+plot_data(x,y,z,a,b,c)
+analyze_data(x,y,z,a,b)
