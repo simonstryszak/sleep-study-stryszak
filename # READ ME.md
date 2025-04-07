@@ -29,6 +29,11 @@ Mark DeMonte - Blood Pressure Analysis
 
 The program is run by importing the datasets of blood pressure readings and their corresponding time stamps into the main function. These inputs should be stored in lists. The function processes the data to identify maximum and minimum pressure values, the duration of the test, the number of diastolic pressure points, and the average systolic and diastolic pressures. It also detects missing beats if there are significant time gaps between peaks. The output is a JSON file that includes all of these calculations into three lists, each corresponding to the 3 test runs.
 
+Checkpoint B 
+
+The function in checkpoint B takes the data in the form of a csv file and imports, plots, and anyalyzes the data
+in order to accurately produce sleep disorder diagnoses. All of these functions occur when you put the file name into the main function, and the data within is converted to numpy arrays correlating to the four data types produced in a sleep study (times, ECGs, BP, O2, and respiration rates). The diagnoses and data is returned in a dictionary based on values collected from interpreting peaks and distance between peaks in the grapphs of ECG, BP, 02, and respiration rates versus time. If no appnea or hypoxia events were detected during the sleep study, the function returns "normal sleep", otherwise the appropriate diagnoses is returend. 
+
 Testing
 
 
