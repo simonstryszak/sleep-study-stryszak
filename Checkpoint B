@@ -10,6 +10,8 @@ def get_data(filename):
     return times, ECG, BP, Nasal_resp, SO2, name
 
 def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
+    fig, axs = plt.subplots(4,1)
+    axs[0].plot(times,ECG)
     '''Plots ECG, BP, Nasal_resp, and SO2 data against time on separate subplots.'''
     fig, axs = plt.subplots(4, 1)
     axs[0].plot(times, ECG)
