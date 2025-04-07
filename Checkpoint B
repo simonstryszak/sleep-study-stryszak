@@ -2,17 +2,25 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.signal import find_peaks
 
+
 def get_data(filename):
     '''Loads CSV data and splits into time, ECG, BP, Nasal_resp, SO2 arrays.'''
     load_file = np.loadtxt(filename, delimiter=",", skiprows=1) 
     times, ECG, BP, Nasal_resp, SO2 = np.hsplit(load_file, 5)
     name = filename.replace("data2/", "")
+    
+
+
+
     return times, ECG, BP, Nasal_resp, SO2, name
 
+
+
 def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
-    fig, axs = plt.subplots(4,1)
-    axs[0].plot(times,ECG)
     '''Plots ECG, BP, Nasal_resp, and SO2 data against time on separate subplots.'''
+    fig, axs = plt.subplots(4,1)
+
+    axs[0].plot(times,ECG)
     fig, axs = plt.subplots(4, 1)
     axs[0].plot(times, ECG)
     fig.supxlabel("Time (sec)")
@@ -63,15 +71,29 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
 
     time = times
     duration = time[-1] - time[0]
+    threshold_value = 0.5  
     ecg = ECG.flatten()
-    ecg_peaks, _ = find_peaks(ecg, distance=200)  
+    ecg_peaks, _ = find_peaks(ecg, height=threshold_value, distance=200) 
     heart_rate = len(ecg_peaks) / (duration / 60)
-    
+
     bp = BP.flatten()
-    bp_peaks, _ = find_peaks(bp, distance=100)
-    systolic = np.mean(bp[bp_peaks])
-    diastolic = np.mean(bp)  
-    max_systolic = np.max(bp[bp_peaks])
+    bp_peaks, _ = find_peaks(bp, distance=100)  
+    bp_peaks_above_120 = bp_peaks[bp[bp_peaks] > 115] 
+    bp_troughs_below_100 = []
+    for i in range(1, len(bp_peaks_above_120)):
+        start = bp_peaks_above_120[i-1]
+        end = bp_peaks_above_120[i]
+        segment = bp[start:end]
+        min_idx = np.argmin(segment)
+        trough_idx = start + min_idx
+        if bp[trough_idx] < 100:
+            bp_troughs_below_100.append(trough_idx)
+    systolic = np.mean(bp[bp_peaks_above_120]) 
+    diastolic = np.mean(bp[bp_troughs_below_100]) 
+    max_systolic = np.max(bp[bp_peaks_above_120])  
+   
+
+
     
     resp = Nasal_resp.flatten()
     apnea_events = 0 
@@ -118,21 +140,26 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
         diagnosis = "hypoxia apnea"
 
     y = {
-        'Duration (s)': duration,
-        'Avg HR (bpm)': heart_rate,
-        'Avg Systolic (mmHg)': systolic,
-        'Avg Diastolic (mmHg)': diastolic,
-        'Max Systolic (mmHg)': max_systolic,
-        'Avg Resp Rate (bpm)': resp_rate,
-        'Apnea Events': apnea_events,
-        'Avg SO2 (%)': avg_so2,
-        'Min SO2 (%)': min_so2,
-        'Max SO2 (%)': max_so2,
-        'Hypoxia Events': hypoxia_events,
-        'Diagnosis': diagnosis
-    }
+    'Duration (s)': float(duration),
+    'Avg HR (bpm)': float(heart_rate),
+    'Avg Systolic (mmHg)': float(systolic),  
+    'Avg Diastolic (mmHg)': float(diastolic),  
+    'Max Systolic (mmHg)': float(max_systolic), 
+    'Avg Resp Rate (bpm)': float(resp_rate),  
+    'Apnea Events': apnea_events,
+    'Avg SO2 (%)': float(avg_so2), 
+    'Min SO2 (%)': float(min_so2),  
+    'Max SO2 (%)': float(max_so2),
+    'Hypoxia Events': hypoxia_events,
+    'Diagnosis': diagnosis
+}
+
+    
     print(y)
 
 x, y, z, a, b, c = get_data('data2/patient_66_1.csv')
 plot_data(x, y, z, a, b, c)
 analyze_data(x, y, z, a, b)
+
+
+
