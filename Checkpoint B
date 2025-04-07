@@ -157,9 +157,11 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     
     print(y)
 
-x, y, z, a, b, c = get_data('data2/patient_66_1.csv')
-plot_data(x, y, z, a, b, c)
-analyze_data(x, y, z, a, b)
+def main(file):
+    x, y, z, a, b, c = get_data(file)
+    plot_data(x, y, z, a, b, c)
+    analyze_data(x, y, z, a, b)
 
+main("data2/patient_66_1.csv")
 
 
