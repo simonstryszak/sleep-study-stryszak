@@ -28,7 +28,38 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     plt.show()
 
 def analyze_data(times, ECG, BP, Nasal_resp, SO2):
-    '''Analyzes physiological data and calculates metrics like HR, BP, respiration, apnea, hypoxia, and diagnosis.'''
+    '''Analyzes physiological data and calculates various metrics like heart rate, blood pressure,
+    respiration rate, apnea events, hypoxia events, and provides a diagnosis based on the analysis
+
+    Parameters:
+    times (array): Time points for the data series.
+    ECG (array): Electrocardiogram data.
+    BP (array): Blood pressure data.
+    Nasal_resp (array): Nasal respiration data.
+    SO2 (array): Oxygen saturation data.
+
+    Returns:
+    dict: A dictionary containing the following metrics:
+        - 'Duration (s)': The total duration of the data in seconds.
+        - 'Avg HR (bpm)': The average heart rate calculated from the ECG data.
+        - 'Avg Systolic (mmHg)': The average systolic blood pressure.
+        - 'Avg Diastolic (mmHg)': The average diastolic blood pressure.
+        - 'Max Systolic (mmHg)': The maximum systolic blood pressure.
+        - 'Avg Resp Rate (bpm)': The average respiration rate.
+        - 'Apnea Events': The count of apnea events detected.
+        - 'Avg SO2 (%)': The average oxygen saturation.
+        - 'Min SO2 (%)': The minimum oxygen saturation.
+        - 'Max SO2 (%)': The maximum oxygen saturation.
+        - 'Hypoxia Events': The count of hypoxia events detected.
+        - 'Diagnosis': A string indicating the sleep diagnosis, based on apnea and hypoxia events.
+    
+    The function processes the provided data, detects peaks in the ECG, BP, and respiration data,
+    and identifies events such as apnea and hypoxia. It then calculates metrics such as heart rate,
+    systolic and diastolic blood pressure, respiration rate, and oxygen saturation levels, before
+    categorizing the diagnosis into 'normal sleep', 'apnea', 'hypoxia', or 'hypoxia apnea' based on
+    the detected events.'''    
+    
+    
 
     time = times
     duration = time[-1] - time[0]
