@@ -35,6 +35,24 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     plt.tight_layout()
     plt.show()
 
+def find_maxs(v,t,threshold): 
+    peaks=[]
+    time_beats = []
+    index =0 
+    for i in range(0, len(v)-1):
+        if v[i-1]<v[i]>v[i+1] and v[i]> threshold:
+            peaks.append(v[i])
+            time_beats.append(t[index])
+        index+=1
+    num_peaks= len(peaks)
+    return (num_peaks, time_beats)
+def avg_heart_rate(v,t,threshold ):
+    beats= find_maxs(v,t, 0)
+    rate= (int(beats[0]-1)/(beats[1][-1]-beats[1][0]))*60 
+    return rate
+
+    
+
 def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     '''Analyzes physiological data and calculates various metrics like heart rate, blood pressure,
     respiration rate, apnea events, hypoxia events, and provides a diagnosis based on the analysis
@@ -73,8 +91,8 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     duration = time[-1] - time[0]
     threshold_value = 0.5  
     ecg = ECG.flatten()
-    ecg_peaks, _ = find_peaks(ecg, height=threshold_value, distance=200) 
-    heart_rate = len(ecg_peaks) / (duration / 60)
+    heart_rate= int(avg_heart_rate(ecg,time,0))
+    
 
     bp = BP.flatten()
     bp_peaks, _ = find_peaks(bp, distance=100)  
