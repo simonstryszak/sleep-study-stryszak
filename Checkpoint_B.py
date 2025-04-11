@@ -50,6 +50,10 @@ def avg_heart_rate(ecg_data, time):
 
     
 
+    
+
+    
+
 def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     '''Analyzes physiological data and calculates various metrics like heart rate, blood pressure,
     respiration rate, apnea events, hypoxia events, and provides a diagnosis based on the analysis
