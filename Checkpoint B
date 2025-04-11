@@ -18,9 +18,7 @@ def get_data(filename):
 
 def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     '''Plots ECG, BP, Nasal_resp, and SO2 data against time on separate subplots.'''
-    fig, axs = plt.subplots(4,1)
 
-    axs[0].plot(times,ECG)
     fig, axs = plt.subplots(4, 1)
     axs[0].plot(times, ECG)
     fig.supxlabel("Time (sec)")
