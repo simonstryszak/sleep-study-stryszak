@@ -35,6 +35,8 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     plt.tight_layout()
     plt.show()
 
+
+"Functions invovled "
 def find_maxs(v,t,threshold): 
     peaks=[]
     time_beats = []
