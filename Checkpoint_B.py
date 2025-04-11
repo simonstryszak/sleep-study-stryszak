@@ -18,9 +18,6 @@ def get_data(filename):
 
 def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     '''Plots ECG, BP, Nasal_resp, and SO2 data against time on separate subplots.'''
-    fig, axs = plt.subplots(4,1)
-
-    axs[0].plot(times,ECG)
     fig, axs = plt.subplots(4, 1)
     axs[0].plot(times, ECG)
     fig.supxlabel("Time (sec)")
@@ -35,17 +32,20 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     plt.tight_layout()
     plt.show()
 
+
+"Functions invovled "
 def find_maxs(v,t,threshold): 
     peaks=[]
     time_beats = []
     index =0 
     for i in range(0, len(v)-1):
-        if v[i-1]<v[i]>v[i+1] and v[i]> threshold:
+        if v[i-1]<v[i]>v[i+1] and v[i] > threshold:
             peaks.append(v[i])
             time_beats.append(t[index])
         index+=1
     num_peaks= len(peaks)
     return (num_peaks, time_beats)
+
 def avg_heart_rate(v,t,threshold ):
     beats= find_maxs(v,t, 0)
     rate= (int(beats[0]-1)/(beats[1][-1]-beats[1][0]))*60 
