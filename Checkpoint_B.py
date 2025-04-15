@@ -32,6 +32,14 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     fig.suptitle(name)
     plt.tight_layout()
     plt.show()
+    plt.plot(times, ECG)
+    plt.show()
+    plt.plot(times, BP)
+    plt.show()
+    plt.plot(times, Nasal_resp)
+    plt.show()
+    plt.plot(times, SO2)
+    plt.show()
     
 
 
