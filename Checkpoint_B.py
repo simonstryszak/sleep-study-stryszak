@@ -109,17 +109,20 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     max_systolic = np.max(bp[bp_peaks_above_120])  
    
 
-
+    
     
     resp = Nasal_resp.flatten()
+    
     apnea_events = 0 
-    resp_peaks, _ = find_peaks(resp, distance=200)
+    resp_peaks, _ = find_peaks(resp, distance=400, width = 25)
     resp_rate = len(resp_peaks) / (duration / 60)
 
     breath_times = time[resp_peaks]
-    for i in range(len(breath_times)-1): 
-        if breath_times[i+1] - breath_times[i] > 2.5:
+    for i in range(1, len(resp_peaks)):
+        if any(breath_times[i] - breath_times[i-1] >= 10):
             apnea_events += 1
+
+     
 
     so2 = SO2.flatten()
     time_diffs = np.diff(time)
