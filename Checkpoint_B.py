@@ -32,8 +32,7 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     fig.suptitle(name)
     plt.tight_layout()
     plt.show()
-    plt.plot(ECG, times)
-    plt.show()
+    
 
 
 
@@ -45,10 +44,6 @@ def avg_heart_rate(ecg_data, time):
     return rate 
 
 
-
-    
-
-    
 
     
 
