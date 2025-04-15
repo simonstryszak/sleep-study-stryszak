@@ -86,6 +86,8 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     time = times
     duration = time[-1] - time[0]
     threshold_value = 0.5  
+
+    
     ecg = ECG.flatten()
     heart_rate= avg_heart_rate(ecg,time)
     
