@@ -36,8 +36,6 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     plt.show()
     plt.plot(times, BP)
     plt.show()
-    plt.plot(times, Nasal_resp)
-    plt.show()
     plt.plot(times, SO2)
     plt.show()
     
@@ -115,8 +113,6 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     systolic = np.mean(bp[bp_peaks_above_120]) 
     diastolic = np.mean(bp[bp_troughs_below_100]) 
     max_systolic = np.max(bp[bp_peaks_above_120])  
-   
-
     
     
     resp = Nasal_resp.flatten()
