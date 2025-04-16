@@ -42,7 +42,7 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     Nasal_resp = np.ravel(Nasal_resp)
 
     # Find peaks
-    peaks, _ = find_peaks(Nasal_resp, distance = 400, width = 25)
+    peaks, _ = find_peaks(Nasal_resp, distance = 400, width = 25, prominence = 0.1)
 
     # Plot Nasal_resp with peaks
     plt.figure()
@@ -69,10 +69,13 @@ def avg_heart_rate(ecg_data, time):
 def resp_analysis(Resp, time):
     "Helper function for average respiration and apnea diagnosis"
     resp = Resp.flatten()
-    resp_peaks, _ = find_peaks(resp, distance=400, width = 25)
+    apnea_events = 0
+    resp_peaks, _ = find_peaks(resp, distance=400, width = 25, prominence = 0.1)
     resp_rate = len(resp_peaks) / ((resp_peaks[-1] - resp_peaks[0]) / 60)
     breath_times = time[resp_peaks]
-    apnea_events = any(breath_times[i] - breath_times[i-1] >= 10 for i in range(1, len(resp_peaks)))
+    for i in range(1, len(resp_peaks)):
+        if breath_times[i] - breath_times[i-1] >= 10:
+            apnea_events += 1
     return resp_rate, apnea_events
 
 def bp_analysis(bp, time):
