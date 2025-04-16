@@ -32,14 +32,76 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     fig.suptitle(name)
     plt.tight_layout()
     plt.show()
-    plt.plot(times, ECG)
+    time = times.flatten()
+    ecg = ECG.flatten()
+
+    duration = time[-1] - time[0]
+
+    threshold_value = 0.4
+
+    ecg_peaks, _ = find_peaks(ecg, height=threshold_value, distance=200)
+    heart_rate = len(ecg_peaks) / (duration / 60)
+    plt.figure(figsize=(10, 6))
+    plt.plot(time, ecg, label="ECG Signal", color='blue', alpha=0.7)
+    plt.scatter(time[ecg_peaks], ecg[ecg_peaks], color='red', label="Detected Peaks", zorder=5)
+    plt.xlabel("Time (s)")
+    plt.ylabel("ECG Signal")
+    plt.title(f"ECG Signal with Detected Peaks (Heart Rate: {heart_rate:.2f} bpm)")
+    plt.legend(loc="upper right")
+    plt.grid(True)
     plt.show()
-    plt.plot(times, BP)
+        
+    bp = BP.flatten()
+    bp_peaks, _ = find_peaks(bp, distance=100)  
+    bp_peaks_above_120 = bp_peaks[bp[bp_peaks] > 115] 
+    bp_troughs_below_100 = []
+    for i in range(1, len(bp_peaks_above_120)):
+        start = bp_peaks_above_120[i-1]
+        end = bp_peaks_above_120[i]
+        segment = bp[start:end]
+        min_idx = np.argmin(segment)
+        trough_idx = start + min_idx
+        if bp[trough_idx] < 100:
+            bp_troughs_below_100.append(trough_idx)
+
+    systolic = np.mean(bp[bp_peaks_above_120]) 
+    diastolic = np.mean(bp[bp_troughs_below_100]) 
+    max_systolic = np.max(bp[bp_peaks_above_120])  
+
+    plt.figure(figsize=(10, 6))
+    plt.plot(times, bp, label="Blood Pressure (BP)", color='blue', alpha=0.7)
+    plt.scatter(times[bp_peaks_above_120], bp[bp_peaks_above_120], color='red', label="Peaks > 120", zorder=5)
+    plt.scatter(times[bp_troughs_below_100], bp[bp_troughs_below_100], color='blue', label="Troughs < 100", zorder=5)
+    plt.axhline(y=systolic, color='green', linestyle='--', label=f'Systolic: {systolic:.2f}')
+    plt.axhline(y=diastolic, color='orange', linestyle='--', label=f'Diastolic: {diastolic:.2f}')
+    plt.axhline(y=max_systolic, color='purple', linestyle='-.', label=f'Max Systolic: {max_systolic:.2f}')
+    plt.xlabel("Time (s)")
+    plt.ylabel("Blood Pressure (mmHg)")
+    plt.title("Blood Pressure Data with Peaks, Troughs, and Systolic/Diastolic")
+    plt.legend(loc="upper right")
+    plt.grid(True)
     plt.show()
-    plt.plot(times, Nasal_resp)
+    resp = Nasal_resp.flatten()
+    resp_peaks, _ = find_peaks(resp, distance=400, width=25)
+    plt.plot(times, resp, label='Nasal Respiration')  
+    plt.plot(times[resp_peaks], resp[resp_peaks], 'ro', label='Detected Breaths') 
+    plt.title('Respiration Signal with Detected Breaths')
+    plt.legend()
+    plt.grid(True)
     plt.show()
-    plt.plot(times, SO2)
+    so2 = SO2.flatten()
+    hypoxia_times = times[so2 < 92]
+    plt.figure(figsize=(10, 6))
+    plt.plot(times, so2, label="SO2 levels", color='blue', alpha=0.7)
+    plt.scatter(hypoxia_times, so2[so2 < 92], color='red', label="SO2 < 92%")
+    plt.axhline(y=92, color='green', linestyle='--', label='92% Threshold')
+    plt.xlabel("Time (s)")
+    plt.ylabel("SO2 (%)")
+    plt.title("SO2 Levels and Hypoxia Events (SO2 < 92%)")
+    plt.legend(loc="upper right")
+    plt.grid(True)
     plt.show()
+    
 
 def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     '''Analyzes physiological data and calculates various metrics like heart rate, blood pressure,
