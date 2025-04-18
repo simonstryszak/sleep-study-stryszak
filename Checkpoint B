@@ -160,9 +160,6 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     diastolic = np.mean(bp[bp_troughs_below_100]) 
     max_systolic = np.max(bp[bp_peaks_above_120])  
    
-
-
-    
     resp = Nasal_resp.flatten()
     apnea_events = 0 
     resp_peaks, _ = find_peaks(resp, distance=300)
@@ -184,10 +181,18 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
    # window_start_index = 0
     # window_size_seconds = 5
 
-    hypoxia_events = 0
-    for i in range(len(time)):
+    
+    time_hypoxia = []
+    for i in range(1,time.shape[0]):
         if so2[i-1] > 92 and so2[i] <= 92:
-            hypoxia_events += 1
+            time_hypoxia.append(i)
+    hypoxia_events= len(time_hypoxia)
+        
+    plt.figure()
+    plt.plot(time, so2)
+    plt.scatter(time[time_hypoxia], so2[time_hypoxia], s=70,c='r')
+    plt.show()
+    test = 1
     # #if time_diffs.size > 0:
     #     for i in range(1, len(so2)):
     #         current_window_time += time_diffs[i - 1]  
@@ -223,7 +228,8 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     'Min SO2 (%)': float(min_so2),  
     'Max SO2 (%)': float(max_so2),
     'Hypoxia Events': hypoxia_events,
-    'Diagnosis': diagnosis
+    'Diagnosis': diagnosis,
+    
 }
 
     
