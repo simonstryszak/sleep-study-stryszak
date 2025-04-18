@@ -97,29 +97,23 @@ def bp_analysis(bp, time):
 
 def o2_analysis(so2, time):
     "analyzes o2 data and returns average, minimum, and maximum oxygen blood level, and if a hypoxia event occured"
-    time_diffs = np.diff(time)
+    so2 = so2.flatten()
     avg_so2 = np.mean(so2)
     min_so2 = np.min(so2)
     max_so2 = np.max(so2)
-    hypoxia_events = 0
+
     in_event = False
-    current_window_time = 0.0
-    window_start_index = 0
-    window_size_seconds = 5
+    hypoxia_events = 0
 
-    if time_diffs.size > 0:
-        for i in range(1, len(so2)):
-            current_window_time += time_diffs[i - 1]  
-            if current_window_time >= window_size_seconds:
-                current_data = so2[window_start_index:i]   
-                if np.mean(current_data) < 92 and not in_event:
-                    hypoxia_events += 1
-                    in_event = True
-                elif np.mean(current_data) >= 92 and in_event:
-                    in_event = False
 
-                window_start_index = i
-                current_window_time = 0 
+    for i in range(so2.shape[0]):
+        if so2[i] < 92:
+            if not in_event:
+                hypoxia_events += 1
+                in_event = True
+        else:
+            if in_event:
+                in_event = False
     return avg_so2, min_so2, max_so2, hypoxia_events
 
 
