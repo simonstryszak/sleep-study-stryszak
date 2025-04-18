@@ -36,7 +36,23 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     plt.show()
     plt.plot(times, BP)
     plt.show()
-    plt.plot(times, SO2)
+    plt.plot(times, Nasal_resp)
+ 
+    times = np.ravel(times)
+    Nasal_resp = np.ravel(Nasal_resp)
+
+    # Find peaks
+    peaks, _ = find_peaks(Nasal_resp, distance = 400, width = 25, prominence = 0.1)
+
+    # Plot Nasal_resp with peaks
+    plt.figure()
+    plt.plot(times, Nasal_resp, label='Nasal Respiration')
+    plt.plot(times[peaks], Nasal_resp[peaks], 'rx', label='Peaks')
+    plt.xlabel('Time (sec)')
+    plt.ylabel('Resp (nasal) (l)')
+    plt.title('Nasal Respiration with Peaks')
+    plt.legend()
+    plt.tight_layout()
     plt.show()
     
 
@@ -50,8 +66,62 @@ def avg_heart_rate(ecg_data, time):
     return rate 
 
 
+def resp_analysis(Resp, time):
+    "Helper function for average respiration and apnea diagnosis"
+    resp = Resp.flatten()
+    apnea_events = 0
+    resp_peaks, _ = find_peaks(resp, distance=400, width = 25, prominence = 0.1)
+    resp_rate = len(resp_peaks) / ((resp_peaks[-1] - resp_peaks[0]) / 60)
+    breath_times = time[resp_peaks]
+    for i in range(1, len(resp_peaks)):
+        if breath_times[i] - breath_times[i-1] >= 10:
+            apnea_events += 1
+    return resp_rate, apnea_events
 
-    
+def bp_analysis(bp, time):
+    bp_peaks, _ = find_peaks(bp, distance=100)  
+    bp_peaks_above_120 = bp_peaks[bp[bp_peaks] > 115] 
+    bp_troughs_below_100 = []
+    for i in range(1, len(bp_peaks_above_120)):
+        start = bp_peaks_above_120[i-1]
+        end = bp_peaks_above_120[i]
+        segment = bp[start:end]
+        min_idx = np.argmin(segment)
+        trough_idx = start + min_idx
+        if bp[trough_idx] < 100:
+            bp_troughs_below_100.append(trough_idx)
+    systolic = np.mean(bp[bp_peaks_above_120]) 
+    diastolic = np.mean(bp[bp_troughs_below_100]) 
+    max_systolic = np.max(bp[bp_peaks_above_120]) 
+    return systolic, diastolic, max_systolic 
+
+def o2_analysis(so2, time):
+    "analyzes o2 data and returns average, minimum, and maximum oxygen blood level, and if a hypoxia event occured"
+    time_diffs = np.diff(time)
+    avg_so2 = np.mean(so2)
+    min_so2 = np.min(so2)
+    max_so2 = np.max(so2)
+    hypoxia_events = 0
+    in_event = False
+    current_window_time = 0.0
+    window_start_index = 0
+    window_size_seconds = 5
+
+    if time_diffs.size > 0:
+        for i in range(1, len(so2)):
+            current_window_time += time_diffs[i - 1]  
+            if current_window_time >= window_size_seconds:
+                current_data = so2[window_start_index:i]   
+                if np.mean(current_data) < 92 and not in_event:
+                    hypoxia_events += 1
+                    in_event = True
+                elif np.mean(current_data) >= 92 and in_event:
+                    in_event = False
+
+                window_start_index = i
+                current_window_time = 0 
+    return avg_so2, min_so2, max_so2, hypoxia_events
+
 
     
 
@@ -88,70 +158,30 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     the detected events.'''    
     
     
-
+    "find durtation of time data set"
     time = times
     duration = time[-1] - time[0]
     threshold_value = 0.5  
 
-    
+    "detects average heart rate"
     ecg = ECG.flatten()
     heart_rate= avg_heart_rate(ecg,time)
     
-
+    "detects systolic and diastolic pressu"
     bp = BP.flatten()
-    bp_peaks, _ = find_peaks(bp, distance=100)  
-    bp_peaks_above_120 = bp_peaks[bp[bp_peaks] > 115] 
-    bp_troughs_below_100 = []
-    for i in range(1, len(bp_peaks_above_120)):
-        start = bp_peaks_above_120[i-1]
-        end = bp_peaks_above_120[i]
-        segment = bp[start:end]
-        min_idx = np.argmin(segment)
-        trough_idx = start + min_idx
-        if bp[trough_idx] < 100:
-            bp_troughs_below_100.append(trough_idx)
-    systolic = np.mean(bp[bp_peaks_above_120]) 
-    diastolic = np.mean(bp[bp_troughs_below_100]) 
-    max_systolic = np.max(bp[bp_peaks_above_120])  
-    
-    
-    resp = Nasal_resp.flatten()
-    
-    apnea_events = 0 
-    resp_peaks, _ = find_peaks(resp, distance=400, width = 25)
-    resp_rate = len(resp_peaks) / (duration / 60)
+    systolic, diastolic, max_systolic = bp_analysis(bp, time)
 
-    breath_times = time[resp_peaks]
-    for i in range(1, len(resp_peaks)):
-        if any(breath_times[i] - breath_times[i-1] >= 10):
-            apnea_events += 1
+   
+    "detects avg resp rate and apnea event"
+    resp = Nasal_resp.flatten()
+    resp_rate, apnea_events = resp_analysis(resp, time)
 
      
-
+    "detects if a hypoxia event occurs"
     so2 = SO2.flatten()
-    time_diffs = np.diff(time)
-    avg_so2 = np.mean(so2)
-    min_so2 = np.min(so2)
-    max_so2 = np.max(so2)
-    hypoxia_events = 0
-    in_event = False
-    current_window_time = 0.0
-    window_start_index = 0
-    window_size_seconds = 5
+    avg_so2, min_so2, max_so2, hypoxia_events = o2_analysis(so2, times)
 
-    if time_diffs.size > 0:
-        for i in range(1, len(so2)):
-            current_window_time += time_diffs[i - 1]  
-            if current_window_time >= window_size_seconds:
-                current_data = so2[window_start_index:i]   
-                if np.mean(current_data) < 92 and not in_event:
-                    hypoxia_events += 1
-                    in_event = True
-                elif np.mean(current_data) >= 92 and in_event:
-                    in_event = False
 
-                window_start_index = i
-                current_window_time = 0 
 
     if apnea_events == 0 and hypoxia_events == 0:
         diagnosis = "normal sleep"
@@ -181,6 +211,7 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     print(y)
 
 def main(file):
+    "runs entire file using the inputs and outputs of each function"
     x, y, z, a, b, c = get_data(file)
     plot_data(x, y, z, a, b, c)
     analyze_data(x, y, z, a, b)
