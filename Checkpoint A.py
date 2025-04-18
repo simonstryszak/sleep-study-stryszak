@@ -86,7 +86,7 @@ def plotGraph(time,Y, filename, units):
       return image_path
 
     
-    summary = {}
+    
     ##Duration of time window
 #Average heart rate
 #Average systolic pressure
