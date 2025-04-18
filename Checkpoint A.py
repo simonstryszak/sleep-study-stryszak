@@ -176,7 +176,7 @@ def export_pdf(filename, times, ecg, bp, resp, o2, summary):
         
 
     data = ecg, bp, resp, o2
-    signals = {"ECG Signal Data": [ecg, "ECG (mV)"], "BP Signal Data": bp, "Respiration Signal Data": resp, "Oxygen Signal Data": o2}
+    signals = {"ECG Signal Data": [ecg, "ECG (mV)"], "BP Signal Data": [bp, "BP (mmHg)"],"Respiration Signal Data": [resp,"Resp (nasal)"],"Oxygen Signal Data":[o2, "SO2 (%)"]}
     
     for label, data in signals.items():
         if data is not None:
@@ -196,17 +196,17 @@ def export_pdf(filename, times, ecg, bp, resp, o2, summary):
                 z=summary.get("Max Systolic Pressure")
                 pdf.cell(0, 10, text= f"Max Systolic Pressure is {z}", ln=True)
             if data== resp:
+                x= summary.get("Average Respiration Rate")
+                pdf.cell(0, 10, text= f"Average Respiration Rate is {x}", ln=True)
+                y=summary.get("Apnea Events")
+                pdf.cell(0, 10, text= f"Apnea Events {y}", ln=True)
+            if data== o2: 
                 x= summary.get("Average Oxygen Saturation")
                 pdf.cell(0, 10, text= f"Average Oxygen Saturation is {x}", ln=True)
                 y=summary.get("Min Oxygen Saturation")
                 pdf.cell(0, 10, text= f"Min Oxygen Saturationis {y}", ln=True)
                 z=summary.get("Max Oxygen Saturation")
                 pdf.cell(0, 10, text= f"Max Oxygen Saturation is {z}", ln=True)
-            if data== o2: 
-                x= summary.get("Average Respiration Rate")
-                pdf.cell(0, 10, text= f"Average Respiration Rate is {x}", ln=True)
-                y=summary.get("Apnea Events")
-                pdf.cell(0, 10, text= f"Apnea Events {y}", ln=True)
                
     pdf.output(pdf_name)
 
