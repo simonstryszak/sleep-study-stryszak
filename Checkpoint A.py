@@ -3,6 +3,8 @@ from tkinter import filedialog
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.signal import find_peaks
+from fpdf import FPDF
+from Checkpoint_B import analyze_data
 
 def select_file():
     root = tk.Tk()
@@ -57,6 +59,27 @@ def get_plot_data(filename):
 
 
     return times, ecg, bp, resp, o2
+
+
+def export_pdf(filename, times, ecg, bp, resp, o2):
+    pdf=FPDF
+    pdf_name= filename.replace(".csv", ".pdf")
+    pdf.add_page
+    pdf.set_font("Arial", "B", 24)
+    pdf.cell(0, 10, txt = f"Results for {filename}", ln=True, align="C")
+
+    analysis = analyze_data(times, ecg, bp, resp, o2)
+    for key, value in analysis.items():
+        pdf.cell(200, 10, txt=f"{key}: {value}", ln=True)
+
+
+
+
+
+
+
+
+
 
 
 
