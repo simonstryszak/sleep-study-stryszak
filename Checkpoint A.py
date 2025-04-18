@@ -86,7 +86,7 @@ def plotGraph(time,Y, filename, units):
       return image_path
 
     
-   
+    summary = {}
     ##Duration of time window
 #Average heart rate
 #Average systolic pressure
@@ -125,6 +125,22 @@ def create_summary(times, ecg, bp, so2, resp):
             summary["Min Oxygen Saturation"] = data_so2[1]
             summary["Max Oxygen Saturation"] = data_so2[2]
             summary["Hypoxia Events"] = data_so2[3]
+
+        if so2 and resp is not None:
+            data_so2 = o2_analysis(so2, times)
+            hypoxia_events = data_so2[3]
+            data_resp = resp_analysis(resp, times)
+            apnea_events = data_resp[1]
+            if apnea_events == 0 and hypoxia_events == 0:
+                diagnosis = "normal sleep"
+            elif apnea_events > 0 and hypoxia_events == 0:
+                diagnosis = "apnea"
+            elif apnea_events == 0 and hypoxia_events > 0:
+                diagnosis = "hypoxia"
+            else:
+                diagnosis = "hypoxia apnea"
+            
+        summary["Diagnosis"] = diagnosis
 
         return summary
 
