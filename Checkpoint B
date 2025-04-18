@@ -82,7 +82,7 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
     plt.grid(True)
     plt.show()
     resp = Nasal_resp.flatten()
-    resp_peaks, _ = find_peaks(resp, distance=400, width=25)
+    resp_peaks, _ = find_peaks(resp, distance=375, width=25)
     plt.plot(times, resp, label='Nasal Respiration')  
     plt.plot(times[resp_peaks], resp[resp_peaks], 'ro', label='Detected Breaths') 
     plt.title('Respiration Signal with Detected Breaths')
@@ -244,13 +244,13 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
 }
 
     
-    print(y)
+    print(y)    
 
 def main(file):
     x, y, z, a, b, c = get_data(file)
     plot_data(x, y, z, a, b, c)
     analyze_data(x, y, z, a, b)
 
-main("data2/patient_66_1.csv")
+main("data2/patient_66_2.csv")
 
 
