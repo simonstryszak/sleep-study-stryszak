@@ -61,8 +61,12 @@ def plot_data(times, ECG, BP, Nasal_resp, SO2, name):
 def avg_heart_rate(ecg_data, time):
     "Helper function for ECG data average heart rate analysis" 
     beats, _ = find_peaks(ecg_data, height=0.4 )
-    num_beats= len(beats)
-    rate = int(num_beats/(time[-1]-time[0]))*60 
+    num_beats= (len(beats)-1)
+    first_beat= beats[0]
+    time_first_beat= time[first_beat]
+    last_beat= beats[-1]
+    time_last_beat= time[last_beat]
+    rate = (num_beats/(time[last_beat]-time[first_beat]))*60 
     return rate 
 
 
@@ -158,22 +162,27 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     threshold_value = 0.5  
 
     "detects average heart rate"
-    ecg = ECG.flatten()
-    heart_rate= avg_heart_rate(ecg,time)
-    
+    if ECG != None: 
+        ecg = ECG.flatten()
+        heart_rate= float(avg_heart_rate(ecg,time))
+    else:
+        heart_rate= "Not recorded" 
     "detects systolic and diastolic pressu"
-    bp = BP.flatten()
-    systolic, diastolic, max_systolic = bp_analysis(bp, time)
+    if BP!= None: 
+        bp = BP.flatten()
+        systolic, diastolic, max_systolic = bp_analysis(bp, time)
 
    
     "detects avg resp rate and apnea event"
-    resp = Nasal_resp.flatten()
-    resp_rate, apnea_events = resp_analysis(resp, time)
+    if Nasal_resp!= None:
+        resp = Nasal_resp.flatten()
+        resp_rate, apnea_events = resp_analysis(resp, time)
 
      
     "detects if a hypoxia event occurs"
-    so2 = SO2.flatten()
-    avg_so2, min_so2, max_so2, hypoxia_events = o2_analysis(so2, times)
+    if SO2 != None: 
+        so2 = SO2.flatten()
+        avg_so2, min_so2, max_so2, hypoxia_events = o2_analysis(so2, times)
 
 
 
@@ -188,7 +197,7 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
 
     y = {
     'Duration (s)': float(duration),
-    'Avg HR (bpm)': float(heart_rate),
+    'Avg HR (bpm)': heart_rate,
     'Avg Systolic (mmHg)': float(systolic),  
     'Avg Diastolic (mmHg)': float(diastolic),  
     'Max Systolic (mmHg)': float(max_systolic), 

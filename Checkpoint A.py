@@ -4,6 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from scipy.signal import find_peaks
 from fpdf import FPDF
+from matplotlib.backends.backend_pdf import PdfPages
 from Checkpoint_B import analyze_data
 
 def select_file():
@@ -61,16 +62,47 @@ def get_plot_data(filename):
     return times, ecg, bp, resp, o2
 
 
-def export_pdf(filename, times, ecg, bp, resp, o2):
-    pdf=FPDF
-    pdf_name= filename.replace(".csv", ".pdf")
-    pdf.add_page
-    pdf.set_font("Arial", "B", 24)
-    pdf.cell(0, 10, txt = f"Results for {filename}", ln=True, align="C")
 
+def plotGraph(time,Y, filename):
+      fig = plt.figure()
+      plt.plot(time,Y)
+      plt.grid()
+      image_path = f"{filename}.png"
+      plt.savefig(image_path)
+      plt.close(fig)
+      return image_path
+      
+
+def export_pdf(filename, times, ecg, bp, resp, o2):
+    pdf=FPDF()
+    pdf_name= filename.replace(".csv", ".pdf")
+    pdf.add_page()
+    pdf.set_font("Arial", "B", 24)
+    pdf.cell(0, 10, text = f"Results for {filename}", ln=True, align="C")
     analysis = analyze_data(times, ecg, bp, resp, o2)
+    pdf.cell(0,10, text= "Summary Section")
     for key, value in analysis.items():
-        pdf.cell(200, 10, txt=f"{key}: {value}", ln=True)
+        if value!= None:
+            pdf.cell(0, 10, text=f"{key}: {value}", ln=True)
+    data = ecg, bp, resp, o2
+    signals = {"ECG Signal Data": ecg, "BP Signal Data": bp, "Respiration Signal Data": resp, "Oxygen Signal Data": o2}
+    for label, data in signals.items():
+        if data is not None:
+            pdf.ln(10)
+            pdf.set_font("Arial", "B", 12)
+            pdf.cell(0, 10, text=label, ln=True)
+            img_path = plotGraph(times, data, label.replace(" ", "_"))
+            pdf.image(img_path, w=180)
+    pdf.output(pdf_name)
+
+
+
+
+
+
+
+
+    
 
 
 
