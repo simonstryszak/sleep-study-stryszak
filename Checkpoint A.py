@@ -127,9 +127,9 @@ def create_summary(times, ecg, bp, so2, resp):
             summary["Hypoxia Events"] = data_so2[3]
 
         if so2 and resp is not None:
-            data_so2 = o2_analysis(so2, times)
+            data_so2 = cb.o2_analysis(so2, times)
             hypoxia_events = data_so2[3]
-            data_resp = resp_analysis(resp, times)
+            data_resp = cb.resp_analysis(resp, times)
             apnea_events = data_resp[1]
             if apnea_events == 0 and hypoxia_events == 0:
                 diagnosis = "normal sleep"
