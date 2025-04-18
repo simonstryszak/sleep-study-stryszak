@@ -31,7 +31,6 @@ def get_plot_data(filename):
             o2 = load_file[:, i]
         if name == 'Resp (nasal) (l)':
             resp = load_file[:, i]
-
     signals = []
     if ecg is not None:
         signals.append((ecg, "ECG (mV)"))
@@ -52,13 +51,20 @@ def get_plot_data(filename):
     plt.tight_layout()
     plt.show()
 
+    return times, ecg, bp, resp, o2
 
-    
-
-
-
-
-
+def find_times(times, ecg, bp, resp, o2):
+    start = int(input("Please enter the start of the desired timeframe:"))
+    stop = int(input("Please enter the end of the desired timeframe:"))
+    if start is None:
+        start = 0
+    if stop is None:
+        stop = len(times)
+    times = times[start:stop]
+    ecg = ecg[start:stop]
+    bp = bp[start:stop]
+    resp = resp[start:stop]
+    o2 = o2[start:stop]
     return times, ecg, bp, resp, o2
 
 
