@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from scipy.signal import find_peaks
 from fpdf import FPDF
 from matplotlib.backends.backend_pdf import PdfPages
-from Checkpoint_B import analyze_data
+from Checkpoint_B import *
 
 def select_file():
     root = tk.Tk()
@@ -55,10 +55,6 @@ def get_plot_data(filename):
 
     
 
-
-
-
-
     return times, ecg, bp, resp, o2
 
 
@@ -71,6 +67,10 @@ def plotGraph(time,Y, filename):
       plt.savefig(image_path)
       plt.close(fig)
       return image_path
+
+def create_summary(): 
+    if times!= None: 
+        
       
 
 def export_pdf(filename, times, ecg, bp, resp, o2):
@@ -81,7 +81,7 @@ def export_pdf(filename, times, ecg, bp, resp, o2):
     pdf.cell(0, 10, text = f"Results for {filename}", ln=True, align="C")
     analysis = analyze_data(times, ecg, bp, resp, o2)
     pdf.cell(0,10, text= "Summary Section")
-    for key, value in analysis.items():
+    for key, value in analysis:
         if value!= None:
             pdf.cell(0, 10, text=f"{key}: {value}", ln=True)
     data = ecg, bp, resp, o2

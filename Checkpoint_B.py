@@ -164,7 +164,7 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     "detects average heart rate"
    
     ecg = ECG.flatten()
-    heart_rate= float(avg_heart_rate(ecg,time))
+    heart_rate= avg_heart_rate(ecg,time)
    
     "detects systolic and diastolic pressu"
     
