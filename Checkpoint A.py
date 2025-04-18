@@ -31,6 +31,7 @@ def get_plot_data(filename):
             o2 = load_file[:, i]
         if name == 'Resp (nasal) (l)':
             resp = load_file[:, i]
+
     signals = []
     if ecg is not None:
         signals.append((ecg, "ECG (mV)"))
@@ -51,7 +52,11 @@ def get_plot_data(filename):
     plt.tight_layout()
     plt.show()
 
+
+    
+
     return times, ecg, bp, resp, o2
+
 
 def find_times(times, ecg, bp, resp, o2):
     start = int(input("Please enter the start of the desired timeframe:"))
@@ -67,7 +72,7 @@ def find_times(times, ecg, bp, resp, o2):
     o2 = o2[start:stop]
     return times, ecg, bp, resp, o2
 
-
+    
 
 def plotGraph(time,Y, filename):
       fig = plt.figure()
@@ -78,8 +83,55 @@ def plotGraph(time,Y, filename):
       plt.close(fig)
       return image_path
 
-def create_summary(): 
-    if times!= None: 
+def create_summary(times,ecg,bp,so2,resp): 
+    
+    summary = {}
+    ##Duration of time window
+#Average heart rate
+#Average systolic pressure
+#Average diastolic pressure
+#Maximum systolic pressure
+#Average respiration rate
+#Number of apnea events as determined by a greater than 10 second gap between breaths.
+#Average oxygen saturation
+#Minimum oxygen saturation
+#Maximum oxygen saturation
+#Number of hypoxia events as determined by the oxygen saturation decreasing below 92%.
+def create_summary(times, ecg, bp, so2, resp): 
+        summary = {}   
+        if times is not None:
+         duration = times[-1] - times[0]
+        summary["Duration (s)"] = duration
+
+        if resp is not None:
+            data_resp = resp_analysis(resp, times)
+            summary["Average Respiration Rate"] = data_resp[0]
+            summary["Apnea Events"] = data_resp[1]
+
+        if ecg is not None:
+            data_heartrate = avg_heart_rate(ecg, times)
+            summary["Average Heart Rate"] = data_heartrate
+
+        if bp is not None:
+            data_bp = bp_analysis(bp, times)
+            summary["Average Systolic Pressure"] = data_bp[0]
+            summary["Average Diastolic Pressure"] = data_bp[1]
+            summary["Max Systolic Pressure"] = data_bp[2]
+
+        if so2 is not None:
+            data_so2 = o2_analysis(so2, times)
+            summary["Average Oxygen Saturation"] = data_so2[0]
+            summary["Min Oxygen Saturation"] = data_so2[1]
+            summary["Max Oxygen Saturation"] = data_so2[2]
+            summary["Hypoxia Events"] = data_so2[3]
+
+        return summary
+
+
+        
+
+
+  
         
       
 
