@@ -185,5 +185,5 @@ def export_pdf(filename, times, ecg, bp, resp, o2):
  
     
 
-get_plot_data(select_file())
+(select_file("patient_66_1.csv"))
 
