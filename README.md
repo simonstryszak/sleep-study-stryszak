@@ -54,9 +54,5 @@ Description
 
 This program allows a physician to load, plot, and analyze sleep study data for patients over a specific time period. The input data can include ECG, blood pressure (BP), respiration (Resp), and blood oxygen saturation (SO2). The program generates a visual report and calculates key metrics to aid in diagnosing sleep-related issues, such as apnea and hypoxia. It also generates a detailed PDF report summarizing the analysis results and providing plots of the data.
 
-Background 
 
-To give context for our program, we provided a brief description of the four kinds of signals we are analyzing and the two conditions we are diagnosing. 
-
-1. ECG (Electrocardiogram): This measures the electrical activity of the heart. It is used to monitor heart rhythm and detect abnormal heart patterns. Heart rate is found from the ECG signal. 
 
