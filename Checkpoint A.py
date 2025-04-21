@@ -206,30 +206,3 @@ def main():
     times, ecg, bp, o2,resp = get_plot_data(file_chosen)
     summary = create_summary(times, ecg, bp, o2, resp)
     export_pdf(file_chosen, times, ecg, bp, resp, o2, summary)
-
-
-
-
-
-
-
-
-    
-
-
-
-
-
-
-
-
-
-
-
-
-        
- 
-    
-
-(select_file("patient_66_1.csv"))
-
