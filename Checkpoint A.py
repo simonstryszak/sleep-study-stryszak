@@ -101,18 +101,30 @@ def find_times(times, ecg, bp, resp, o2):
 
     # Slice each array accordingly
     times_trimmed = times[start_idx:end_idx]
-    if ecg is not None: 
-        ecg_trimmed  = ecg[start_idx:end_idx]
-    else: None
-    if bp  is not None:
-         bp_trimmed   = bp[start_idx:end_idx]   
-    else: None
+
+    # ECG
+    if ecg is not None:
+        ecg_trimmed = ecg[start_idx:end_idx]
+    else:
+        ecg_trimmed = None
+
+    # Blood pressure
+    if bp is not None:
+        bp_trimmed = bp[start_idx:end_idx]
+    else:
+        bp_trimmed = None
+
+    # Respiration
     if resp is not None:
-        resp_trimmed = resp[start_idx:end_idx] 
-    else: None
-    if o2  is not None:
-        o2_trimmed   = o2[start_idx:end_idx] 
-    else: None
+        resp_trimmed = resp[start_idx:end_idx]
+    else:
+        resp_trimmed = None
+
+    # Oxygen saturation
+    if o2 is not None:
+        o2_trimmed = o2[start_idx:end_idx]
+    else:
+        o2_trimmed = None
 
     print(f"Data trimmed to time range {t_start}–{t_end} seconds ")
     return times_trimmed, ecg_trimmed, bp_trimmed, resp_trimmed, o2_trimmed
