@@ -87,17 +87,7 @@ def plotGraph(time,Y, filename, units):
 
     
     
-    ##Duration of time window
-#Average heart rate
-#Average systolic pressure
-#Average diastolic pressure
-#Maximum systolic pressure
-#Average respiration rate
-#Number of apnea events as determined by a greater than 10 second gap between breaths.
-#Average oxygen saturation
-#Minimum oxygen saturation
-#Maximum oxygen saturation
-#Number of hypoxia events as determined by the oxygen saturation decreasing below 92%.
+  
 def create_summary(times, ecg, bp, so2, resp): 
         summary = {}   
         if times is not None:
