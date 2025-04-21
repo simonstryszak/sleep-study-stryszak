@@ -9,6 +9,7 @@ import Checkpoint_B as cb
 
 
 def select_file():
+    """Select a CSV file and return its path."""
     root = tk.Tk()
     root.withdraw()
     return filedialog.askopenfilename(
@@ -17,6 +18,7 @@ def select_file():
     )
 
 def get_plot_data(filename):
+    """Load CSV data, plot available signals, and return arrays."""
 
     load_file = np.loadtxt(filename, delimiter=",", skiprows=1)
     with open(filename, 'r') as f:
@@ -67,6 +69,8 @@ def get_plot_data(filename):
     return times, ecg, bp, resp, o2
 
 def find_times(times, ecg, bp, resp, o2):
+    """Prompt for start/end times and trim all signals."""
+
     t_start = float(input("Enter the start time (in seconds): "))
     t_end = float(input("Enter the end time (in seconds): "))
     if t_start < times[0] or t_start == None:
@@ -91,6 +95,8 @@ def find_times(times, ecg, bp, resp, o2):
     return times_trimmed, ecg_trimmed, bp_trimmed, resp_trimmed, o2_trimmed
 
 def plotGraph(time,Y, filename, units):
+      """Save a single-signal plot as a PNG and return its path."""
+
       fig = plt.figure()
       plt.plot(time,Y)
       plt.grid()
@@ -107,6 +113,8 @@ def plotGraph(time,Y, filename, units):
   
 
 def create_summary(times, ecg, bp, so2, resp):
+    """Compute summary metrics and a basic diagnosis."""
+
     summary = {}
 
     if times is not None and len(times) > 1:
@@ -155,6 +163,8 @@ def create_summary(times, ecg, bp, so2, resp):
     return summary
     
 def export_pdf(filename, times, ecg, bp, resp, o2, summary):
+    """Use FPDF to generate a PDF report with summary and plots."""
+
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=15)
     out_name = filename.replace('.csv', '.pdf')
@@ -197,6 +207,8 @@ def export_pdf(filename, times, ecg, bp, resp, o2, summary):
 
 
 def main():
+    """Run the workflow: select file, process, and export report."""
+
     filename = select_file()
     if not filename:
         print("No file selected. Exiting.")
