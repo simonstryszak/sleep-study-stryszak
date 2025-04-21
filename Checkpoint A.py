@@ -7,31 +7,95 @@ from fpdf import FPDF
 from matplotlib.backends.backend_pdf import PdfPages
 import Checkpoint_B as cb
 
+
 def select_file():
+    """Open a file dialog without showing the root window, then destroy it cleanly."""
     root = tk.Tk()
-    root.withdraw()
-    file_path = filedialog.askopenfilename(title = "Select sleep study data file")
-    return file_path
+    root.withdraw()             
+    root.attributes('-topmost', True) 
+       
+
+    filename = filedialog.askopenfilename(
+        parent=root,
+        title="Select sleep study data file",
+        filetypes=[("CSV files", "*.csv"), ("All files", "*.*")]
+    )
+
+    root.destroy()             
+    return filename
+
 
 def get_plot_data(filename):
-    load_file = np.loadtxt(filename, delimiter=",", skiprows=1) 
+
+    load_file = np.loadtxt(filename, delimiter=",", skiprows=1)
+    with open(filename, 'r') as f:
+        headers = f.readline().strip().split(',')
+
+    splits = np.hsplit(load_file, len(headers))
+
+    times = None
+    signals = []
+    for idx, name in enumerate(headers):
+        col = splits[idx].flatten()
+        if name == 'time (sec)':
+            times = col
+        elif name in ('ECG (mV)', 'BP (mmHg)', 'SO2 (%)', 'Resp (nasal) (l)'):
+            signals.append((col, name))
+
+    if times is None:
+        print("Error: 'time (sec)' column not found. Cannot plot.")
+        return times, None, None, None, None
+    if not signals:
+        print("No recognized signals to plot.")
+        return times, None, None, None, None
+
+    n = len(signals)
+    fig, axs = plt.subplots(n, 1, figsize=(8, 2*n))
+    if n == 1:
+        axs = [axs]
+    for ax, (sig, label) in zip(axs, signals):
+        ax.plot(times, sig)
+        ax.set_xlabel('Time (sec)')
+        ax.set_ylabel(label)
+        ax.grid(True)
+
+    fig.suptitle(f"Signals from {filename}")
+    plt.tight_layout()
+    plt.show(block = False)
+    ecg = bp = resp = o2 = None
+    for sig, label in signals:
+        if label == 'ECG (mV)':
+            ecg = sig
+        elif label == 'BP (mmHg)':
+            bp = sig
+        elif label == 'SO2 (%)':
+            o2 = sig
+        elif label == 'Resp (nasal) (l)':
+            resp = sig
+
+    return times, ecg, bp, resp, o2
+
+##def get_plot_data(filename):
+    load_file = np.loadtxt(filename, delimiter=",", skiprows=1)
     with open(filename, 'r') as f:
         header = f.readline().strip().split(',')
     np.hsplit(load_file, len(header))
     print(header)
     times = ecg = bp = o2 = resp = None
-    for i, name in enumerate(header):
+    times = None
+    signals = []
+    for i, name in enumerate(headers):
+        col = data[:, i]
         if name == 'time (sec)':
-            times = load_file[:, i]
-        if name == 'ECG (mV)':
-            ecg = load_file[:, i]
-        if name == 'BP (mmHg)':
-            bp = load_file[:, i]
-        if name == 'SO2 (%)':
-            o2 = load_file[:, i]
-        if name == 'Resp (nasal) (l)':
-            resp = load_file[:, i]
-
+            times = col
+        elif name == 'ECG (mV)':
+            signals.append((col, name))
+        elif name == 'BP (mmHg)':
+            signals.append((col, name))
+        elif name == 'SO2 (%)':
+            signals.append((col, name))
+        elif name == 'Resp (nasal) (l)':
+            signals.append((col, name))
     signals = []
     if ecg is not None:
         signals.append((ecg, "ECG (mV)"))
@@ -41,37 +105,60 @@ def get_plot_data(filename):
         signals.append((resp, "Resp (nasal) (l)"))
     if o2 is not None:
         signals.append((o2, "SO2 (%)"))
-    
-    fig, axs = plt.subplots(len(header), 1)
-    print(times)
 
-    for i, (data, ylabel) in enumerate(signals):
-        axs[i].plot(times, data)
-        axs[i].set_ylabel(ylabel)
-    fig.suptitle(name)
+    # Ensure we have time and at least one signal
+    if times is None or not signals:
+        print("Required columns not found. Cannot plot.")
+        return
+
+    # Create one subplot per signal
+    fig, axs = plt.subplots(len(signals), 1, figsize=(8, 2*len(signals)), squeeze=False)
+    for idx, (series, label) in enumerate(signals):
+        axs[idx, 0].plot(times, series)
+        axs[idx, 0].set_ylabel(label)
+    fig.suptitle(f"Signals from {filename}")
+    axs[-1, 0].set_xlabel('Time (sec)')
     plt.tight_layout()
     plt.show()
 
+    return times, ecg, bp, resp, o2
 
     
 
-    return times, ecg, bp, resp, o2
 
+
+  
+
+  
+
+   
+
+    print(f"Data trimmed to indices {start} through {stop}, total {len(times)} points.")
+    return times, ecg, bp, resp, o2
 
 def find_times(times, ecg, bp, resp, o2):
-    start = int(input("Please enter the start of the desired timeframe:"))
-    stop = int(input("Please enter the end of the desired timeframe:"))
-    if start is None:
-        start = 0
-    if stop is None:
-        stop = len(times)
-    times = times[start:stop]
-    ecg = ecg[start:stop]
-    bp = bp[start:stop]
-    resp = resp[start:stop]
-    o2 = o2[start:stop]
-    return times, ecg, bp, resp, o2
+    t_start = float(input("Enter the start time (in seconds): "))
+    t_end = float(input("Enter the end time (in seconds): "))
+    if t_start < times[0] or t_start == None:
+        t_start = times[0]
+    if t_end > times[-1] or t_end == None:
+        t_end = times[-1]
+    if t_start >= t_end:
+        print("Invalid time range: start must be less than end.")
+        return times, ecg, bp, resp, o2
 
+    start_idx = np.searchsorted(times, t_start, side='left')
+    end_idx = np.searchsorted(times, t_end, side='right')
+
+    times_trimmed = times[start_idx:end_idx]
+    ecg_trimmed  = ecg[start_idx:end_idx]  if ecg is not None else None
+    bp_trimmed   = bp[start_idx:end_idx]   if bp  is not None else None
+    resp_trimmed = resp[start_idx:end_idx] if resp is not None else None
+    o2_trimmed   = o2[start_idx:end_idx]   if o2  is not None else None
+
+    print(f"Data trimmed to time range {t_start}–{t_end} seconds "
+          f"(indices {start_idx}:{end_idx})")
+    return times_trimmed, ecg_trimmed, bp_trimmed, resp_trimmed, o2_trimmed
 
 def plotGraph(time,Y, filename, units):
       fig = plt.figure()
@@ -200,9 +287,14 @@ def export_pdf(filename, times, ecg, bp, resp, o2, summary):
                
     pdf.output(pdf_name)
 
-
 def main():
-    file_chosen= select_file()
-    times, ecg, bp, o2,resp = get_plot_data(file_chosen)
-    summary = create_summary(times, ecg, bp, o2, resp)
-    export_pdf(file_chosen, times, ecg, bp, resp, o2, summary)
+    file = select_file()
+    if not file:
+        print("No file selected, exiting.")
+        return
+
+    times, ecg, bp, resp, o2 = get_plot_data(file)
+
+    find_times(times, ecg, bp, resp, o2)
+
+main()
