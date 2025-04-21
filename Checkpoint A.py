@@ -7,239 +7,261 @@ from fpdf import FPDF
 from matplotlib.backends.backend_pdf import PdfPages
 import Checkpoint_B as cb
 
+
 def select_file():
+    """Select a CSV file and return its path."""
+    # Create a hidden Tkinter root window 
     root = tk.Tk()
     root.withdraw()
-    file_path = filedialog.askopenfilename(title = "Select sleep study data file")
-    return file_path
+    # Prompt user to select file; restrict types to CSV and all files
+    return filedialog.askopenfilename(
+        title="Select sleep study data file",
+        filetypes=[("CSV files","*.csv"),("All files","*.*")]
+    )
+
 
 def get_plot_data(filename):
-    load_file = np.loadtxt(filename, delimiter=",", skiprows=1) 
+    """Load CSV data, plot available signals, and return arrays."""
+    # Load numerical data skipping header row
+    load_file = np.loadtxt(filename, delimiter=",", skiprows=1)
+    # Read header line to get column names
     with open(filename, 'r') as f:
-        header = f.readline().strip().split(',')
-    np.hsplit(load_file, len(header))
-    print(header)
-    times = ecg = bp = o2 = resp = None
-    for i, name in enumerate(header):
-        if name == 'time (sec)':
-            times = load_file[:, i]
-        if name == 'ECG (mV)':
-            ecg = load_file[:, i]
-        if name == 'BP (mmHg)':
-            bp = load_file[:, i]
-        if name == 'SO2 (%)':
-            o2 = load_file[:, i]
-        if name == 'Resp (nasal) (l)':
-            resp = load_file[:, i]
+        headers = f.readline().strip().split(',')
 
+    # Split  array into columns based on number of headers
+    splits = np.hsplit(load_file, len(headers))
+
+    times = None
     signals = []
-    if ecg is not None:
-        signals.append((ecg, "ECG (mV)"))
-    if bp is not None:
-        signals.append((bp, "BP (mmHg)"))
-    if resp is not None:
-        signals.append((resp, "Resp (nasal) (l)"))
-    if o2 is not None:
-        signals.append((o2, "SO2 (%)"))
-    
-    fig, axs = plt.subplots(len(header), 1)
-    print(times)
+    # Iterate through each column: detect time and signals of interest
+    for idx, name in enumerate(headers):
+        col = splits[idx].flatten()
+        if name == 'time (sec)':
+            times = col  # Assign time axis
+        elif name in ('ECG (mV)', 'BP (mmHg)', 'SO2 (%)', 'Resp (nasal) (l)'):
+            signals.append((col, name))  # Collect signal arrays and labels
 
-    for i, (data, ylabel) in enumerate(signals):
-        axs[i].plot(times, data)
-        axs[i].set_ylabel(ylabel)
-    fig.suptitle(name)
+    # Handle missing time column
+    if times is None:
+        print("Error: 'time (sec)' column not found. Cannot plot.")
+        return times, None, None, None, None
+    # No signals found
+    if not signals:
+        print("No recognized signals to plot.")
+        return times, None, None, None, None
+
+    # Plot each detected signal in its own subplot
+    n = len(signals)
+    fig, axs = plt.subplots(n, 1, figsize=(8, 2*n))
+    if n == 1:
+        axs = [axs]  # Ensure axs is iterable
+    for ax, (sig, label) in zip(axs, signals):
+        ax.plot(times, sig)
+        ax.set_xlabel('Time (sec)')
+        ax.set_ylabel(label)
+        ax.grid(True)
+
+    fig.suptitle(f"Signals from {filename}")
     plt.tight_layout()
-    plt.show()
+    plt.show(block=False)
 
-
-    
+    # Unpack signals into separate variables
+    ecg = bp = resp = o2 = None
+    for sig, label in signals:
+        if label == 'ECG (mV)':
+            ecg = sig
+        elif label == 'BP (mmHg)':
+            bp = sig
+        elif label == 'SO2 (%)':
+            o2 = sig
+        elif label == 'Resp (nasal) (l)':
+            resp = sig
 
     return times, ecg, bp, resp, o2
 
 
 def find_times(times, ecg, bp, resp, o2):
-    start = int(input("Please enter the start of the desired timeframe:"))
-    stop = int(input("Please enter the end of the desired timeframe:"))
-    if start is None:
-        start = 0
-    if stop is None:
-        stop = len(times)
-    times = times[start:stop]
-    ecg = ecg[start:stop]
-    bp = bp[start:stop]
-    resp = resp[start:stop]
-    o2 = o2[start:stop]
-    return times, ecg, bp, resp, o2
+    """Prompt for start/end times and trim all signals."""
+
+    # Ask user for trimming boundaries
+    t_start = float(input("Enter the start time (in seconds): "))
+    t_end = float(input("Enter the end time (in seconds): "))
+    # Validate against the actual data range
+    if t_start < times[0] or t_start is None:
+        t_start = times[0]
+    if t_end > times[-1] or t_end is None:
+        t_end = times[-1]
+    if t_start >= t_end:
+        print("Invalid time range: start must be less than end.")
+        return times, ecg, bp, resp, o2
+
+    # Find indices corresponding to requested times
+    start_idx = np.searchsorted(times, t_start, side='left')
+    end_idx = np.searchsorted(times, t_end, side='right')
+
+    # Slice each array accordingly
+    times_trimmed = times[start_idx:end_idx]
+
+    # ECG
+    if ecg is not None:
+        ecg_trimmed = ecg[start_idx:end_idx]
+    else:
+        ecg_trimmed = None
+
+    # Blood pressure
+    if bp is not None:
+        bp_trimmed = bp[start_idx:end_idx]
+    else:
+        bp_trimmed = None
+
+    # Respiration
+    if resp is not None:
+        resp_trimmed = resp[start_idx:end_idx]
+    else:
+        resp_trimmed = None
+
+    # Oxygen saturation
+    if o2 is not None:
+        o2_trimmed = o2[start_idx:end_idx]
+    else:
+        o2_trimmed = None
+
+    print(f"Data trimmed to time range {t_start}–{t_end} seconds ")
+    return times_trimmed, ecg_trimmed, bp_trimmed, resp_trimmed, o2_trimmed
 
 
-def plotGraph(time,Y, filename, units):
-      fig = plt.figure()
-      plt.plot(time,Y)
-      plt.grid()
-      plt.xlabel("Time (sec)")
-      plt.ylabel(units)
-      image_path = f"{filename}.png"
-      plt.savefig(image_path)
-      plt.close(fig)
+def plotGraph(time, Y, filename, units):
+    """Save a single-signal plot as a PNG and return its path."""
 
-      return image_path
+    # Create a figure and plot the signal
+    fig = plt.figure()
+    plt.plot(time, Y)
+    plt.grid()
+    plt.xlabel("Time (sec)")
+    plt.ylabel(units)
+    # Export figure to PNG named after the label
+    image_path = f"{filename}.png"
+    plt.savefig(image_path)
+    plt.close(fig)
 
+    return image_path
+
+
+def create_summary(times, ecg, bp, so2, resp):
+    """Compute summary metrics and a basic diagnosis."""
+
+    summary = {}
+    # Compute duration of the trimmed interval
+    if times is not None and len(times) > 1:
+        duration = times[-1] - times[0]
+    else:
+        duration = 0.0
+    summary["Duration (s)"] = duration
+
+    apnea = 0
+    hypo  = 0
+
+    # Analyze respiration for rate and apnea events
+    if resp is not None:
+        resp_rate, apnea_events = cb.resp_analysis(resp, times)
+        summary["Average Respiration Rate (bpm)"] = resp_rate
+        summary["Apnea Events"] = apnea_events
+        apnea = apnea_events
+
+    # Compute average heart rate from ECG
+    if ecg is not None:
+        hr = cb.avg_heart_rate(ecg, times)
+        summary["Average Heart Rate (bpm)"] = hr
+
+    # Analyze blood pressure for systolic/diastolic averages
+    if bp is not None:
+        sys, dia, max_sys = cb.bp_analysis(bp, times)
+        summary["Average Systolic Pressure (mmHg)"] = sys
+        summary["Average Diastolic Pressure (mmHg)"] = dia
+        summary["Maximum Systolic Pressure (mmHg)"] = max_sys
+
+    # Analyze oxygen saturation for events
+    if so2 is not None:
+        avg_o2, min_o2, max_o2, hypo_events = cb.o2_analysis(so2, times)
+        summary["Average Oxygen Saturation (%)"] = avg_o2
+        summary["Minimum Oxygen Saturation (%)"] = min_o2
+        summary["Maximum Oxygen Saturation (%)"] = max_o2
+        summary["Hypoxia Events"] = hypo_events
+        hypo = hypo_events
+
+    # Determine a simple diagnosis based on detected events
+    if apnea == 0 and hypo == 0:
+        diag = "normal sleep"
+    elif apnea > 0 and hypo == 0:
+        diag = "apnea"
+    elif apnea == 0 and hypo > 0:
+        diag = "hypoxia"
+    else:
+        diag = "hypoxia apnea"
+    summary["Diagnosis"] = diag
+
+    return summary
     
-    
-    ##Duration of time window
-#Average heart rate
-#Average systolic pressure
-#Average diastolic pressure
-#Maximum systolic pressure
-#Average respiration rate
-#Number of apnea events as determined by a greater than 10 second gap between breaths.
-#Average oxygen saturation
-#Minimum oxygen saturation
-#Maximum oxygen saturation
-#Number of hypoxia events as determined by the oxygen saturation decreasing below 92%.
-def create_summary(times, ecg, bp, so2, resp): 
-        summary = {}   
-        if times is not None:
-         duration = times[-1] - times[0]
-        summary["Duration (s)"] = duration
-
-        if resp is not None:
-            data_resp = cb.resp_analysis(resp, times)
-            summary["Average Respiration Rate"] = data_resp[0]
-            summary["Apnea Events"] = data_resp[1]
-
-        if ecg is not None:
-            data_heartrate = cb.avg_heart_rate(ecg, times)
-            summary["Average Heart Rate"] = data_heartrate
-
-        if bp is not None:
-            data_bp = cb.bp_analysis(bp, times)
-            summary["Average Systolic Pressure"] = data_bp[0]
-            summary["Average Diastolic Pressure"] = data_bp[1]
-            summary["Max Systolic Pressure"] = data_bp[2]
-
-        if so2 is not None:
-            data_so2 = cb.o2_analysis(so2, times)
-            summary["Average Oxygen Saturation"] = data_so2[0]
-            summary["Min Oxygen Saturation"] = data_so2[1]
-            summary["Max Oxygen Saturation"] = data_so2[2]
-            summary["Hypoxia Events"] = data_so2[3]
-
-        if so2 and resp is not None:
-            data_so2 = cb.o2_analysis(so2, times)
-            hypoxia_events = data_so2[3]
-            data_resp = cb.resp_analysis(resp, times)
-            apnea_events = data_resp[1]
-            if apnea_events == 0 and hypoxia_events == 0:
-                diagnosis = "normal sleep"
-            elif apnea_events > 0 and hypoxia_events == 0:
-                diagnosis = "apnea"
-            elif apnea_events == 0 and hypoxia_events > 0:
-                diagnosis = "hypoxia"
-            else:
-                diagnosis = "hypoxia apnea"
-            
-        summary["Diagnosis"] = diagnosis
-
-        return summary
-
-
-    
-      
 
 def export_pdf(filename, times, ecg, bp, resp, o2, summary):
-    pdf=FPDF()
-    pdf_name= filename.replace(".csv", ".pdf")
-    pdf.add_page()
-    pdf.set_font("Arial", "B", 24)
-    pdf.cell(0, 10, text = f"Results for {filename}", ln=True, align="C")
-    analysis = cb.analyze_data(times, ecg, bp, resp, o2)
-    pdf.cell(0,10, text= "Summary Section")
-    for name, results in summary.items():
-        if name== "Duration": 
-            pdf.cell(0, 10, text= f"{name} is {results}", ln=True)
-        if name== "Average Heart Rate":
-           pdf.cell(0, 10, text= f"{name} is {results}", ln=True)
-        if name=="Average Respiration Rate":
-            pdf.cell(0, 10, text= f"{name} is {results}", ln=True)
-        if name == "Average Systolic Pressure":
-            pdf.cell(0, 10, text= f"{name} is {results}", ln=True)
-        if name == "Average Diastolic Pressure":
-            pdf.cell(0, 10, text= f"{name} is {results}", ln=True)
-        if name== "Average Respiration Rate":
-            pdf.cell(0, 10, text= f"{name} is {results}", ln=True)
-        if name== "Average Oxygen Saturation":
-            pdf.cell(0, 10, text= f"{name} is {results}", ln=True)
-        if name== "Min Oxygen Saturation":
-           pdf.cell(0, 10, text= f"{name} is {results}", ln=True)
-        
+    """Use FPDF to generate a PDF report with summary and plots."""
 
-    data = ecg, bp, resp, o2
-    signals = {"ECG Signal Data": [ecg, "ECG (mV)"], "BP Signal Data": [bp, "BP (mmHg)"],"Respiration Signal Data": [resp,"Resp (nasal)"],"Oxygen Signal Data":[o2, "SO2 (%)"]}
-    
-    for label, data in signals.items():
-        if data is not None:
-            pdf.ln(10)
-            pdf.set_font("Arial", "B", 12)
-            pdf.cell(0, 10, text=label, ln=True)
-            img_path = plotGraph(times,data[0], label.replace(" ","_"), data[1])
-            pdf.image(img_path, w=180)
-            if data== ecg:
-                x= summary.get("Average Heart Rate")
-                pdf.cell(0, 10, text= f"Average Heart Rate is {x}", ln=True)
-            if data== bp:
-                x= summary.get("Average Systolic Pressure")
-                pdf.cell(0, 10, text= f"Average Systolic Pressure is {x}", ln=True)
-                y=summary.get("Average Diastolic Pressure")
-                pdf.cell(0, 10, text= f"Average Diastolic Pressure is {y}", ln=True)
-                z=summary.get("Max Systolic Pressure")
-                pdf.cell(0, 10, text= f"Max Systolic Pressure is {z}", ln=True)
-            if data== resp:
-                x= summary.get("Average Respiration Rate")
-                pdf.cell(0, 10, text= f"Average Respiration Rate is {x}", ln=True)
-                y=summary.get("Apnea Events")
-                pdf.cell(0, 10, text= f"Apnea Events {y}", ln=True)
-            if data== o2: 
-                x= summary.get("Average Oxygen Saturation")
-                pdf.cell(0, 10, text= f"Average Oxygen Saturation is {x}", ln=True)
-                y=summary.get("Min Oxygen Saturation")
-                pdf.cell(0, 10, text= f"Min Oxygen Saturationis {y}", ln=True)
-                z=summary.get("Max Oxygen Saturation")
-                pdf.cell(0, 10, text= f"Max Oxygen Saturation is {z}", ln=True)
-               
-    pdf.output(pdf_name)
+    pdf = FPDF()
+    pdf.set_auto_page_break(auto=True, margin=15)
+    out_name = filename.replace('.csv', '.pdf')
+
+    # Cover page with file name and summary key-values
+    pdf.add_page()
+    pdf.set_font("Arial", "B", 16)
+    pdf.cell(0, 10, f"Results for {filename.split('/')[-1]}", ln=True, align="C")
+    pdf.ln(5)
+    pdf.set_font("Arial", "", 12)
+    for key, val in summary.items():
+        pdf.cell(0, 8, f"{key}: {val}", ln=True)
+
+    # Iterate over each signal, generate a plot image, and insert into PDF
+    signals = [
+        ("ECG (mV)", ecg),
+        ("BP (mmHg)", bp),
+        ("Resp (nasal) (l)", resp),
+        ("SO2 (%)", o2)
+    ]
+    for label, data in signals:
+        if data is None:
+            continue  # Skip missing signals
+
+        img_path = plotGraph(times, data, label.replace(' ', '_'), label)
+
+        pdf.add_page()
+        pdf.set_font("Arial", "B", 14)
+        pdf.cell(0, 10, label, ln=True)
+        # Embed the saved plot with width scaled to page
+        pdf.image(img_path, x=10, y=20, w=180)
+
+    # Write out the PDF file
+    pdf.output(out_name)
+    print(f"Saved PDF: {out_name}")
+
 
 
 def main():
-    file_chosen= select_file()
-    times, ecg, bp, o2,resp = get_plot_data(file_chosen)
-    summary = create_summary(times, ecg, bp, o2, resp)
-    export_pdf(file_chosen, times, ecg, bp, resp, o2, summary)
+    """Run the workflow: select file, process, and export report."""
 
+    filename = select_file()
+    if not filename:
+        print("No file selected. Exiting.")
+        return
 
+    times, ecg, bp, resp, o2 = get_plot_data(filename)
+    if all(sig is None for sig in [ecg, bp, resp, o2]):
+        print("No signals available to process. Exiting.")
+        return
 
+    # Trim signals to user-defined time window
+    times_trimmed, ecg_trimmed, bp_trimmed, resp_trimmed, o2_trimmed = find_times(times, ecg, bp, resp, o2)
+    # Compute summary metrics
+    summary = create_summary(times_trimmed, ecg_trimmed, bp_trimmed, o2_trimmed, o2_trimmed)
+    # Generate PDF report
+    export_pdf(filename, times_trimmed, ecg_trimmed, bp_trimmed, resp_trimmed, o2_trimmed, summary)
 
-
-
-
-
-    
-
-
-
-
-
-
-
-
-
-
-
-
-        
- 
-    
-
-get_plot_data(select_file())
-
+main()

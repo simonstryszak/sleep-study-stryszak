@@ -218,6 +218,5 @@ def main(file):
     plot_data(x, y, z, a, b, c)
     analyze_data(x, y, z, a, b)
 
-main("data2/patient_66_2.csv")
 
 

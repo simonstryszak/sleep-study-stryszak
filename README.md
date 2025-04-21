@@ -54,5 +54,26 @@ Description
 
 This program allows a physician to load, plot, and analyze sleep study data for patients over a specific time period. The input data can include ECG, blood pressure (BP), respiration (Resp), and blood oxygen saturation (SO2). The program generates a visual report and calculates key metrics to aid in diagnosing sleep-related issues, such as apnea and hypoxia. It also generates a detailed PDF report summarizing the analysis results and providing plots of the data.
 
+Background
+
+Features
+Interactive File Selection: The application begins by prompting the user to select a sleep study data file via a graphical file dialog, making it user-friendly and easy to operate.
 
 
+Flexible Signal Processing: Automatically detects and extracts key physiological signals—including ECG, blood pressure, blood oxygen saturation, and nasal respiration—from CSV-formatted sleep study data, based on column headers.
+
+
+Signal Identification and Handling: Checks which physiological signals are present in the uploaded file and processes only the available data, increasing compatibility with varied datasets.
+
+Usage
+
+Run 
+Select the Input Data File: A file dialog will open. Select a CSV file with sleep study data. The CSV should contain at least the "time" column and one of the following: ECG, BP, Resp, SO2.
+
+Specify Analysis Range: You will be prompted to enter a start and end time for analysis. If no value is entered, the full data set will be used.
+
+Analysis: After selecting the range, the program will calculate the required metrics, generate plots, and compile the results into a PDF report.
+
+PDF Report: The output PDF will be saved with the same name as the input CSV file but with a .pdf extension.
+
+Testing
