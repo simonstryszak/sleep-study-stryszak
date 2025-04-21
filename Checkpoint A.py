@@ -210,7 +210,7 @@ def export_pdf(filename, times, ecg, bp, resp, o2, summary):
     pdf.set_auto_page_break(auto=True, margin=15)
     out_name = filename.replace('.csv', '.pdf')
 
-    # Cover page with file name and summary key-values
+    " Create a cover page with file name and the summary of key-values"
     pdf.add_page()
     pdf.set_font("Arial", "B", 16)
     pdf.cell(0, 10, f"Results for {filename.split('/')[-1]}", ln=True, align="C")
@@ -219,7 +219,7 @@ def export_pdf(filename, times, ecg, bp, resp, o2, summary):
     for key, val in summary.items():
         pdf.cell(0, 8, f"{key}: {val}", ln=True)
 
-    # Iterate over each signal, generate a plot image, and insert into PDF
+    "Iterate over each signal from results dictionary, generate a plot image, and insert into PDF"
     signals = [
         ("ECG (mV)", ecg),
         ("BP (mmHg)", bp),
@@ -228,17 +228,42 @@ def export_pdf(filename, times, ecg, bp, resp, o2, summary):
     ]
     for label, data in signals:
         if data is None:
-            continue  # Skip missing signals
-
+            "Skip missing signals, only iterate through signals that are present" 
+            continue  
+        
         img_path = plotGraph(times, data, label.replace(' ', '_'), label)
 
         pdf.add_page()
         pdf.set_font("Arial", "B", 14)
         pdf.cell(0, 10, label, ln=True)
-        # Embed the saved plot with width scaled to page
+        "Embed the saved plot with width scaled to page"
         pdf.image(img_path, x=10, y=20, w=180)
+        "Add the relevant calculations under the graph"
+        if data.any()== ecg.any():
+            x= summary.get("Average Heart Rate")
+            pdf.cell(0, 8, f"Average Heart Rate is {x}", ln=True)
+        if data.any()== bp.any():
+            x= summary.get("Average Systolic Pressure")
+            pdf.cell(0, 10, f"Average Systolic Pressure is {x}", ln=True)
+            y=summary.get("Average Diastolic Pressure")
+            pdf.cell(0, 10, f"Average Diastolic Pressure is {y}", ln=True)
+            z=summary.get("Max Systolic Pressure")
+            pdf.cell(0, 10, f"Max Systolic Pressure is {z}", ln=True)
+        if data.any()== resp.any():
+            x= summary.get("Average Oxygen Saturation")
+            pdf.cell(0, 10, f"Average Oxygen Saturation is {x}", ln=True)
+            y=summary.get("Min Oxygen Saturation")
+            pdf.cell(0, 10,f"Min Oxygen Saturationis {y}", ln=True)
+            z=summary.get("Max Oxygen Saturation")
+            pdf.cell(0, 10, f"Max Oxygen Saturation is {z}", ln=True)
+        if data.any()== o2.any(): 
+            x= summary.get("Average Respiration Rate")
+            pdf.cell(0, 10,f"Average Respiration Rate is {x}", ln=True)
+            y=summary.get("Apnea Events")
+            pdf.cell(0, 10, f"Apnea Events {y}", ln=True)
 
-    # Write out the PDF file
+
+    "Write out the PDF file"
     pdf.output(out_name)
     print(f"Saved PDF: {out_name}")
 
