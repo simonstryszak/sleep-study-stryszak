@@ -10,7 +10,7 @@ import Checkpoint_B as cb
 
 def select_file():
     """Select a CSV file and return its path."""
-    # Create a hidden Tkinter root window for file dialog
+    # Create a hidden Tkinter root window 
     root = tk.Tk()
     root.withdraw()
     # Prompt user to select file; restrict types to CSV and all files
@@ -22,14 +22,13 @@ def select_file():
 
 def get_plot_data(filename):
     """Load CSV data, plot available signals, and return arrays."""
-
     # Load numerical data skipping header row
     load_file = np.loadtxt(filename, delimiter=",", skiprows=1)
     # Read header line to get column names
     with open(filename, 'r') as f:
         headers = f.readline().strip().split(',')
 
-    # Split loaded array into columns based on number of headers
+    # Split  array into columns based on number of headers
     splits = np.hsplit(load_file, len(headers))
 
     times = None
@@ -102,10 +101,18 @@ def find_times(times, ecg, bp, resp, o2):
 
     # Slice each array accordingly
     times_trimmed = times[start_idx:end_idx]
-    ecg_trimmed  = ecg[start_idx:end_idx]  if ecg is not None else None
-    bp_trimmed   = bp[start_idx:end_idx]   if bp  is not None else None
-    resp_trimmed = resp[start_idx:end_idx] if resp is not None else None
-    o2_trimmed   = o2[start_idx:end_idx]   if o2  is not None else None
+    if ecg is not None: 
+        ecg_trimmed  = ecg[start_idx:end_idx]
+    else: None
+    if bp  is not None:
+         bp_trimmed   = bp[start_idx:end_idx]   
+    else: None
+    if resp is not None:
+        resp_trimmed = resp[start_idx:end_idx] 
+    else: None
+    if o2  is not None:
+        o2_trimmed   = o2[start_idx:end_idx] 
+    else: None
 
     print(f"Data trimmed to time range {t_start}–{t_end} seconds ")
     return times_trimmed, ecg_trimmed, bp_trimmed, resp_trimmed, o2_trimmed
