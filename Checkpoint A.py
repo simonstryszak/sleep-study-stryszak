@@ -136,7 +136,7 @@ def plotGraph(time, Y, filename, units):
     # Create a figure and plot the signal
     fig = plt.figure()
     plt.plot(time, Y)
-    plt.grid()
+    plt.grid(True)
     plt.xlabel("Time (sec)")
     plt.ylabel(units)
     # Export figure to PNG named after the label
@@ -239,28 +239,32 @@ def export_pdf(filename, times, ecg, bp, resp, o2, summary):
         "Embed the saved plot with width scaled to page"
         pdf.image(img_path, x=10, y=20, w=180)
         "Add the relevant calculations under the graph"
-        if data.any()== ecg.any():
-            x= summary.get("Average Heart Rate")
+        pdf.set_y(160)
+        pdf.set_font("Arial", "", 12)
+        if data is ecg:
+            x= summary.get("Average Heart Rate (bpm)")
             pdf.cell(0, 8, f"Average Heart Rate is {x}", ln=True)
-        if data.any()== bp.any():
-            x= summary.get("Average Systolic Pressure")
+        elif data is bp:
+            x= summary.get("Average Systolic Pressure (mmHg)")
             pdf.cell(0, 10, f"Average Systolic Pressure is {x}", ln=True)
-            y=summary.get("Average Diastolic Pressure")
+            y=summary.get("Average Diastolic Pressure (mmHg)")
             pdf.cell(0, 10, f"Average Diastolic Pressure is {y}", ln=True)
-            z=summary.get("Max Systolic Pressure")
+            z=summary.get("Maximum Systolic Pressure (mmHg)")
             pdf.cell(0, 10, f"Max Systolic Pressure is {z}", ln=True)
-        if data.any()== resp.any():
-            x= summary.get("Average Oxygen Saturation")
+        elif data is resp:
+            x= summary.get("Average Oxygen Saturation (%)")
             pdf.cell(0, 10, f"Average Oxygen Saturation is {x}", ln=True)
-            y=summary.get("Min Oxygen Saturation")
+            y=summary.get("Minimum Oxygen Saturation (%)")
             pdf.cell(0, 10,f"Min Oxygen Saturationis {y}", ln=True)
-            z=summary.get("Max Oxygen Saturation")
+            z=summary.get("Maximum Oxygen Saturation (%)")
             pdf.cell(0, 10, f"Max Oxygen Saturation is {z}", ln=True)
-        if data.any()== o2.any(): 
-            x= summary.get("Average Respiration Rate")
+        elif data is o2: 
+            x= summary.get("Average Respiration Rate (bpm)")
             pdf.cell(0, 10,f"Average Respiration Rate is {x}", ln=True)
             y=summary.get("Apnea Events")
-            pdf.cell(0, 10, f"Apnea Events {y}", ln=True)
+            pdf.cell(0, 10, f"Apnea Events: {y}", ln=True)
+            z=summary.get("Hypoxia Events")
+            pdf.cell(0,10, f"Hypoxia Events:{z}", ln=True)
 
 
     "Write out the PDF file"
