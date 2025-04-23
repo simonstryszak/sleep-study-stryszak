@@ -1,0 +1,5 @@
+In order to run the checkpoint A.py file, one must instal: 
+- numpy
+- matplot
+- scipy
+- fpdf 
