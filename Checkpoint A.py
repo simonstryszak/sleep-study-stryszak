@@ -83,10 +83,21 @@ def get_plot_data(filename):
 def find_times(times, ecg, bp, resp, o2):
     """Prompt for start/end times and trim all signals."""
 
-    # Ask user for trimming boundaries
-    t_start = float(input("Enter the start time (in seconds): "))
-    t_end = float(input("Enter the end time (in seconds): "))
-    # Validate against the actual data range
+    # Ask user for trimming boundaries as raw strings
+    t_start_str = input("Enter the start time (in seconds) [leave blank for start]: ")
+    t_end_str   = input("Enter the end time   (in seconds) [leave blank for end]: ")
+
+    # If blank, default to true start/end; otherwise convert
+    if t_start_str == "":
+        t_start = times[0]
+    else:
+        t_start = float(t_start_str)
+
+    if t_end_str == "":
+        t_end = times[-1]
+    else:
+        t_end = float(t_end_str)
+
     if t_start < times[0] or t_start is None:
         t_start = times[0]
     if t_end > times[-1] or t_end is None:
@@ -97,10 +108,10 @@ def find_times(times, ecg, bp, resp, o2):
 
     # Find indices corresponding to requested times
     start_idx = np.searchsorted(times, t_start, side='left')
-    end_idx = np.searchsorted(times, t_end, side='right')
+    end_idx   = np.searchsorted(times, t_end,   side='right')
 
-    # Slice each array accordingly
     times_trimmed = times[start_idx:end_idx]
+
 
     # ECG
     if ecg is not None:
