@@ -10,9 +10,6 @@ import bp_helper as bph
 import o2helper as o2h
 import resp_helper as rsp
 
-
-
-
 def select_file():
     """Select a CSV file and return its path."""
     # Create a hidden Tkinter root window 
@@ -225,6 +222,7 @@ def export_pdf(filename, times, ecg, bp, resp, o2, summary):
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=15)
     out_name = filename.replace('.csv', '.pdf')
+    out_name = out_name[:out_name.rindex("/") - 5] + out_name[out_name.rindex("/")+1:]
 
     " Create a cover page with file name and the summary of key-values"
     pdf.add_page()
