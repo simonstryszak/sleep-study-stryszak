@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from scipy.signal import find_peaks
 from fpdf import FPDF
 from matplotlib.backends.backend_pdf import PdfPages
-import Checkpoint_B as cb
+import resp_analysis_helper.py as cb
 
 
 def select_file():

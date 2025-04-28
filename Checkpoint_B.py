@@ -8,10 +8,6 @@ def get_data(filename):
     load_file = np.loadtxt(filename, delimiter=",", skiprows=1) 
     times, ECG, BP, Nasal_resp, SO2 = np.hsplit(load_file, 5)
     name = filename.replace("data2/", "")
-    
-
-
-
     return times, ECG, BP, Nasal_resp, SO2, name
 
 
@@ -156,29 +152,29 @@ def analyze_data(times, ECG, BP, Nasal_resp, SO2):
     the detected events.'''    
     
     
-    #find durtation of time data set
+    "find durtation of time data set"
     time = times
     duration = time[-1] - time[0]
     threshold_value = 0.5  
 
-    #detects average heart rate
+    "detects average heart rate"
    
     ecg = ECG.flatten()
     heart_rate= avg_heart_rate(ecg,time)
    
-    #detects systolic and diastolic pressure
+    "detects systolic and diastolic pressu"
     
     bp = BP.flatten()
     systolic, diastolic, max_systolic = bp_analysis(bp, time)
 
    
-    #detects avg resp rate and apnea event
+    "detects avg resp rate and apnea event"
     
     resp = Nasal_resp.flatten()
     resp_rate, apnea_events = resp_analysis(resp, time)
 
      
-    #detects if a hypoxia event occurs
+    "detects if a hypoxia event occurs"
      
     so2 = SO2.flatten()
     avg_so2, min_so2, max_so2, hypoxia_events = o2_analysis(so2, times)
