@@ -1,7 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.signal import find_peaks
-
 def resp_analysis(Resp, time):
     "Helper function for average respiration and apnea diagnosis"
     resp = Resp.flatten()

@@ -1,4 +1,6 @@
 import numpy as np
+import matplotlib.pyplot as plt
+from scipy.signal import find_peaks
 
 def o2_analysis(so2, time):
     "analyzes o2 data and returns average, minimum, and maximum oxygen blood level, and if a hypoxia event occured"
