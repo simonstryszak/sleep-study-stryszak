@@ -5,7 +5,7 @@ Sleep Study 002
 # Sleep Study 002
 
 ## Description
-The problem is that sleep studies produce so much data that must be analyzed accurately by a healthcare provider. We want to streamline this process in order to improve patient outcomes and diagnose sleep conditions.
+Sleep studies, tests that collect data as a patient sleeps in order to monitor and diagnose sleep conditions, produce immense amounts of data that must be analyzed by a healthcare provider. We want to streamline this process in order to improve patient outcomes and diagnose sleep conditions. 
 
 ## Background
 
@@ -33,28 +33,9 @@ Output functions: Output analysis results in desired format, whether in a json f
 Main functions: run entire length of code with given inputs, coordinating outputs of functions with inputs of others
 
 ## Usage
-
 ### Checkpoint A
-
-Julia Morgan- ECG Analysis:
-The program is run by importing the data sets into the main function in pairs corresponding to each ECG trial. The function expects the parameters of time stamps and voltage recorded by the ECG, these inputs should be stored in lists. The output to expect is a json file that includes all of the calculations (minimum voltage, maximum voltage, number of beats, etc) in a dictionary with labels for each output value.
-
-Simon - Respiratory Analysis
-
-My function operates by importing 2 data sets: flow and time. Both pieces of data are stored in lists. Using this data, my function outputs the maximum and minimum flow rate, the duration of the test, the number of breaths taken in the time span, and the average breath flow. It stores these value in 3 respective json files, each corresponding to the 3 tests run.
-
-
-Mark DeMonte - Blood Pressure Analysis
-
-The program is run by importing the datasets of blood pressure readings and their corresponding time stamps into the main function. These inputs should be stored in lists. The function processes the data to identify maximum and minimum pressure values, the duration of the test, the number of diastolic pressure points, and the average systolic and diastolic pressures. It also detects missing beats if there are significant time gaps between peaks. The output is a JSON file that includes all of these calculations into three lists, each corresponding to the 3 test runs.
-
-### Checkpoint B
-
-The function in checkpoint B takes the data in the form of a csv file and imports, plots, and anyalyzes the data
-in order to accurately produce sleep disorder diagnoses. All of these functions occur when you put the file name into the main function, and the data within is converted to numpy arrays correlating to the four data types produced in a sleep study (times, ECGs, BP, O2, and respiration rates). The diagnoses and data is returned in a dictionary based on values collected from interpreting peaks and distance between peaks in the grapphs of ECG, BP, 02, and respiration rates versus time. If no appnea or hypoxia events were detected during the sleep study, the function returns "normal sleep", otherwise the appropriate diagnoses is
-returend.
-
-### Checkpoint A
+The input to the function is a csv file selected by the user, the user also gets to select the time frame of the signals they want analyzed. The user can chose to leave this section blank as well and by default, the entire time frame will be anlayzed. 
+The output to the funciton is a pdf document that is created within the main directory. 
 
 Our file is seperated into 8 functions:
 select_file: prompts user to select a desired data file and load it into the program
@@ -66,7 +47,37 @@ export_pdf: save the summary and plot path as a pdf for user
 
 main: run all functions of coding, using outputs of select file as inputs of get_plot_data. Return errors if no file is selected.
 
-## Testing
+
+### Checkpoint B
+
+The function in checkpoint B takes the data in the form of a csv file and imports, plots, and anyalyzes the data
+in order to accurately produce sleep disorder diagnoses. All of these functions occur when you put the file name into the main function, and the data within is converted to numpy arrays correlating to the four data types produced in a sleep study (times, ECGs, BP, O2, and respiration rates). The diagnoses and data is returned in a dictionary based on values collected from interpreting peaks and distance between peaks in the grapphs of ECG, BP, 02, and respiration rates versus time. If no appnea or hypoxia events were detected during the sleep study, the function returns "normal sleep", otherwise the appropriate diagnoses is
+returend. 
+
+### Checkpoint C
+
+Julia Morgan- ECG Analysis
+
+The program is run by importing the data sets into the main function in pairs corresponding to each ECG trial. The function expects the parameters of time stamps and voltage recorded by the ECG, these inputs should be stored in lists. The output to expect is a json file that includes all of the calculations (minimum voltage, maximum voltage, number of beats, etc) in a dictionary with labels for each output value.
+
+Simon - Respiratory Analysis
+
+My function operates by importing 2 data sets: flow and time. Both pieces of data are stored in lists. Using this data, my function outputs the maximum and minimum flow rate, the duration of the test, the number of breaths taken in the time span, and the average breath flow. It stores these value in 3 respective json files, each corresponding to the 3 tests run.
+
+
+Mark DeMonte - Blood Pressure Analysis
+
+The program is run by importing the datasets of blood pressure readings and their corresponding time stamps into the main function. These inputs should be stored in lists. The function processes the data to identify maximum and minimum pressure values, the duration of the test, the number of diastolic pressure points, and the average systolic and diastolic pressures. It also detects missing beats if there are significant time gaps between peaks. The output is a JSON file that includes all of these calculations into three lists, each corresponding to the 3 test runs.
+
+
+## Testing 
+
+## Checkpoint A+B Testing
+
+We tested our data using data files provided to us for our previous checkpoints. Using these files and our outputs from previous milestones, we compared our Checkpoint A results with our previous results to ensure apnea and hypoxia diagnosis were correct. Additionally, we could calculate number of apnea events ourselves given a graph of the data, seeing where 10 seconds respiratory breaks occur. In summary, we used numerical testing methods and well as graphical analysis to ensure that our outputs were correct. We created graphs that displayed what peaks were being picked up by each function and we checked these for every signal to make sure that all of the features of the graphs were being properly accounted for. 
+
+
+### Checkpoint C
 
 Julia Morgan
 To test my code, I compared the numerical outputs to the provided jpeg graphs of each data set. For example, to test data set one I compared the results from the file ecg_results_1.json to ecg_data_1.jpeg. I was able to confirm that the minimum and maxiumum values of voltage were correct by locating them on the graph. I counted the number of peaks over 0.2 in order to ensure that I had the correct number of heart beats. Visually, I was able to tell that there was not a skipped beat. I had to calculate the average beats per minute to compare to the data found by the format.
@@ -77,9 +88,6 @@ My function determines the number of breaths by finding local minima and maxima 
 Mark DeMonte
 To validate my code, I plotted the blood pressure data alongside the identified systolic and diastolic peaks with matlab to ensure they aligned with expected values. I compared my calculated minimum and maximum pressures to the plotted data and confirmed that they were correct. Additionally, I plotted missing beats to visually assess whether flagged gaps were accurate. By analyzing these visual outputs, I was able to troubleshoot my code and fix the conditions for detecting peaks and missing beats.
 
-## Checkpoint A+B
-
-We tested our data using data files provided to us for our previous checkpoints. Using these files and our outputs from previous milestones, we compared our Checkpoint A results with our previous results to ensure apnea and hypoxia diagnosis were correct. Additionally, we could calculate number of apnea events ourselves given a graph of the data, seeing where 10 seconds respiratory breaks occur.
 
 
 
@@ -87,3 +95,4 @@ We tested our data using data files provided to us for our previous checkpoints.
 
 Mark DeMonte, Julia Morgan, Simon Stryszak
 
+Thank you to Professor Lipp and her team of TAs! 
