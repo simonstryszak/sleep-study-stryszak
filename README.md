@@ -34,7 +34,7 @@ Main functions: run entire length of code with given inputs, coordinating output
 
 ## Usage
 
-### Checkpoint A
+### Checkpoint C
 
 Julia Morgan- ECG Analysis:
 The program is run by importing the data sets into the main function in pairs corresponding to each ECG trial. The function expects the parameters of time stamps and voltage recorded by the ECG, these inputs should be stored in lists. The output to expect is a json file that includes all of the calculations (minimum voltage, maximum voltage, number of beats, etc) in a dictionary with labels for each output value.
