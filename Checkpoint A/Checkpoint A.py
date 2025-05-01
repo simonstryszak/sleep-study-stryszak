@@ -5,8 +5,10 @@ import matplotlib.pyplot as plt
 from scipy.signal import find_peaks
 from fpdf import FPDF
 from matplotlib.backends.backend_pdf import PdfPages
-import Checkpoint_B as cb
-
+import heart_rate_helper as hr
+import bp_helper as bph
+import o2helper as o2h
+import resp_helper as rsp
 
 def select_file():
     """Select a CSV file and return its path."""
@@ -174,26 +176,26 @@ def create_summary(times, ecg, bp, so2, resp):
 
     # Analyze respiration for rate and apnea events
     if resp is not None:
-        resp_rate, apnea_events = cb.resp_analysis(resp, times)
+        resp_rate, apnea_events = rsp.resp_analysis(resp, times)
         summary["Average Respiration Rate (bpm)"] = resp_rate
         summary["Apnea Events"] = apnea_events
         apnea = apnea_events
 
     # Compute average heart rate from ECG
     if ecg is not None:
-        hr = cb.avg_heart_rate(ecg, times)
-        summary["Average Heart Rate (bpm)"] = hr
+        avg_hr = hr.avg_heart_rate(ecg, times)
+        summary["Average Heart Rate (bpm)"] = avg_hr
 
     # Analyze blood pressure for systolic/diastolic averages
     if bp is not None:
-        sys, dia, max_sys = cb.bp_analysis(bp, times)
+        sys, dia, max_sys = bph.bp_analysis(bp, times)
         summary["Average Systolic Pressure (mmHg)"] = sys
         summary["Average Diastolic Pressure (mmHg)"] = dia
         summary["Maximum Systolic Pressure (mmHg)"] = max_sys
 
     # Analyze oxygen saturation for events
     if so2 is not None:
-        avg_o2, min_o2, max_o2, hypo_events = cb.o2_analysis(so2, times)
+        avg_o2, min_o2, max_o2, hypo_events = o2h.o2_analysis(so2, times)
         summary["Average Oxygen Saturation (%)"] = avg_o2
         summary["Minimum Oxygen Saturation (%)"] = min_o2
         summary["Maximum Oxygen Saturation (%)"] = max_o2
@@ -220,6 +222,7 @@ def export_pdf(filename, times, ecg, bp, resp, o2, summary):
     pdf = FPDF()
     pdf.set_auto_page_break(auto=True, margin=15)
     out_name = filename.replace('.csv', '.pdf')
+    out_name = out_name[:out_name.rindex("/") - 5] + out_name[out_name.rindex("/")+1:]
 
     " Create a cover page with file name and the summary of key-values"
     pdf.add_page()
