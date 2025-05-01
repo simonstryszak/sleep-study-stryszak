@@ -72,7 +72,7 @@ The program is run by importing the datasets of blood pressure readings and thei
 
 ## Testing 
 
-## Checkpoint A+B Testing
+### Checkpoint A+B Testing
 
 We tested our data using data files provided to us for our previous checkpoints. Using these files and our outputs from previous milestones, we compared our Checkpoint A results with our previous results to ensure apnea and hypoxia diagnosis were correct. Additionally, we could calculate number of apnea events ourselves given a graph of the data, seeing where 10 seconds respiratory breaks occur. In summary, we used numerical testing methods and well as graphical analysis to ensure that our outputs were correct. We created graphs that displayed what peaks were being picked up by each function and we checked these for every signal to make sure that all of the features of the graphs were being properly accounted for. 
 
