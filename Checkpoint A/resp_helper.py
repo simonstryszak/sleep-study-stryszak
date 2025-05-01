@@ -12,3 +12,4 @@ def resp_analysis(Resp, time):
         if breath_times[i] - breath_times[i-1] >= 10:
             apnea_events += 1
     return resp_rate, apnea_events
+

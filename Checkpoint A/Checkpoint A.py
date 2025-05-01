@@ -303,7 +303,7 @@ def main():
     # Trim signals to user-defined time window
     times_trimmed, ecg_trimmed, bp_trimmed, resp_trimmed, o2_trimmed = find_times(times, ecg, bp, resp, o2)
     # Compute summary metrics
-    summary = create_summary(times_trimmed, ecg_trimmed, bp_trimmed, o2_trimmed, o2_trimmed)
+    summary = create_summary(times_trimmed, ecg_trimmed, bp_trimmed, o2_trimmed, resp_trimmed)
     # Generate PDF report
     export_pdf(filename, times_trimmed, ecg_trimmed, bp_trimmed, resp_trimmed, o2_trimmed, summary)
 
